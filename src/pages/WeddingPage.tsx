@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Check,
-  ChevronDown,
   Clock,
   Copy,
   Gift,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { FallingEffects } from '../components/wedding/FallingEffects';
 import { MusicPlayer } from '../components/wedding/MusicPlayer';
+import { SoftSelect } from '../components/wedding/SoftSelect';
 import { createDefaultWedding, THEMES } from '../data/presets';
 import {
   getFirstPublishedWedding,
@@ -82,8 +82,7 @@ export const WeddingPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
 
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [activeEventIdx, setActiveEventIdx] = useState(0);
-  const [showMap, setShowMap] = useState(false);
+  const [openMaps, setOpenMaps] = useState<Record<string, boolean>>({});
   const [giftModalRole, setGiftModalRole] = useState<'groom' | 'bride' | null>(null);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
@@ -200,8 +199,6 @@ export const WeddingPage: React.FC = () => {
   const closingPhoto =
     wedding.gallery[wedding.gallery.length - 1] || wedding.gallery[1] || wedding.heroImageUrl;
 
-  const activeEvent = wedding.events[activeEventIdx] || wedding.events[0];
-
   return (
     <div className={`min-h-screen ${theme.bgPage} ${theme.textPrimary} relative overflow-x-hidden`}>
       <FallingEffects type={wedding.effect} />
@@ -249,11 +246,11 @@ export const WeddingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. LỜI MỜI: CHÚ RỂ & CÔ DÂU HAI BÊN + ẢNH TỈ LỆ DÀI Ở GIỮA */}
-      <section id="invitation" className="py-16 sm:py-20 px-4">
-        <div className="max-w-6xl mx-auto space-y-12">
-          {/* Lời mời & Đếm ngược */}
-          <div className="text-center max-w-2xl mx-auto space-y-4">
+      {/* 2. LỜI MỜI: CHÚ RỂ & CÔ DÂU SONG HÀNH HAI BÊN + ẢNH TỈ LỆ DÀI */}
+      <section id="invitation" className="py-14 sm:py-20 px-3 sm:px-4">
+        <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
+          {/* Lời mời */}
+          <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
             <span className={`inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-rose-100/80 ${theme.accent}`}>
               Thư Mời Cưới
             </span>
@@ -263,122 +260,104 @@ export const WeddingPage: React.FC = () => {
             <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
               {wedding.invitationMessage}
             </p>
-
-            {/* Countdown */}
-            <div className="pt-4 grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
-              {[
-                { label: 'Ngày', val: countdown.days },
-                { label: 'Giờ', val: countdown.hours },
-                { label: 'Phút', val: countdown.minutes },
-                { label: 'Giây', val: countdown.seconds },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={`rounded-2xl ${theme.bgCard} border ${theme.border} py-3.5 text-center shadow-sm`}
-                >
-                  <div className={`text-2xl sm:text-3xl font-bold font-serif-wedding ${theme.accent}`}>
-                    {String(item.val).padStart(2, '0')}
-                  </div>
-                  <div className={`text-[11px] font-medium mt-0.5 ${theme.textMuted}`}>
-                    {item.label}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Bố cục 2 bên Nhà Trai / Nhà Gái + Ảnh tỉ lệ dài ở giữa */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+          {/* Bố cục song hành: Trên mobile ảnh ở trên, 2 nhà nằm 2 bên dưới; Trên desktop Nhà Trai - Ảnh - Nhà Gái */}
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-center">
             {/* Nhà Trai (Trái) */}
-            <div className="md:col-span-4 order-2 md:order-1">
+            <div className="col-span-1 md:col-span-4 order-2 md:order-1 h-full">
               <div
-                className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-7 text-center shadow-sm space-y-4`}
+                className={`h-full rounded-2xl sm:rounded-3xl ${theme.bgCard} border ${theme.border} p-3.5 sm:p-7 text-center shadow-sm flex flex-col justify-between space-y-3 sm:space-y-4`}
               >
-                <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
-                  Nhà Trai
-                </span>
-                {wedding.groom.photoUrl && (
-                  <img
-                    src={wedding.groom.photoUrl}
-                    alt={wedding.groom.fullName}
-                    className="h-28 w-28 rounded-full object-cover mx-auto border-4 border-rose-100 shadow"
-                  />
-                )}
-                <div>
-                  <p className="text-xs text-stone-400">Chú Rể</p>
-                  <h3 className="font-script text-4xl text-stone-800 mt-0.5">
-                    {wedding.groom.fullName}
-                  </h3>
+                <div className="space-y-2.5 sm:space-y-3">
+                  <span className={`inline-block rounded-full bg-rose-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
+                    Nhà Trai
+                  </span>
+                  {wedding.groom.photoUrl && (
+                    <img
+                      src={wedding.groom.photoUrl}
+                      alt={wedding.groom.fullName}
+                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
+                    />
+                  )}
+                  <div>
+                    <p className="text-[11px] sm:text-xs text-stone-400">Chú Rể</p>
+                    <h3 className="font-script text-2xl sm:text-4xl text-stone-800 mt-0.5 leading-tight">
+                      {wedding.groom.fullName}
+                    </h3>
+                  </div>
+                  {wedding.groom.bio && (
+                    <p className={`hidden sm:block text-xs italic leading-relaxed ${theme.textMuted}`}>
+                      “{wedding.groom.bio}”
+                    </p>
+                  )}
                 </div>
-                {wedding.groom.bio && (
-                  <p className={`text-xs italic leading-relaxed ${theme.textMuted}`}>
-                    “{wedding.groom.bio}”
-                  </p>
-                )}
-                <div className={`pt-4 border-t ${theme.border} text-xs sm:text-sm space-y-1`}>
+                <div className={`pt-2.5 sm:pt-4 border-t ${theme.border} text-[11px] sm:text-sm space-y-1`}>
                   <p>
-                    Con ông: <strong className="font-semibold text-stone-800">{wedding.groom.fatherName}</strong>
+                    Ông: <strong className="font-semibold text-stone-800">{wedding.groom.fatherName}</strong>
                   </p>
                   <p>
-                    Con bà: <strong className="font-semibold text-stone-800">{wedding.groom.motherName}</strong>
+                    Bà: <strong className="font-semibold text-stone-800">{wedding.groom.motherName}</strong>
                   </p>
-                  <p className={`text-xs ${theme.textMuted} pt-1`}>{wedding.groom.familyAddress}</p>
+                  <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.groom.familyAddress}</p>
                 </div>
               </div>
             </div>
 
-            {/* Ảnh cặp đôi tỉ lệ dài ở giữa */}
-            <div className="md:col-span-4 order-1 md:order-2">
+            {/* Ảnh cặp đôi tỉ lệ dài */}
+            <div className="col-span-2 md:col-span-4 order-1 md:order-2">
               <div
-                className={`rounded-[2rem] p-2.5 ${theme.bgCard} border ${theme.border} shadow-lg shadow-rose-100/60`}
+                className={`max-w-[270px] sm:max-w-[320px] md:max-w-none mx-auto rounded-[1.75rem] sm:rounded-[2rem] p-2 sm:p-2.5 ${theme.bgCard} border ${theme.border} shadow-lg shadow-rose-100/60`}
               >
-                <div className="aspect-[2/3] overflow-hidden rounded-[1.5rem] bg-rose-50">
+                <div className="aspect-[2/3] overflow-hidden rounded-[1.35rem] sm:rounded-[1.5rem] bg-rose-50">
                   <img
                     src={invitePhoto}
                     alt="Ảnh cặp đôi"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <p className={`py-2.5 text-center font-script text-2xl ${theme.accent}`}>
+                <p className={`py-2 text-center font-script text-2xl ${theme.accent}`}>
                   {wedding.groom.shortName} &amp; {wedding.bride.shortName}
                 </p>
               </div>
             </div>
 
             {/* Nhà Gái (Phải) */}
-            <div className="md:col-span-4 order-3">
+            <div className="col-span-1 md:col-span-4 order-3 h-full">
               <div
-                className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-7 text-center shadow-sm space-y-4`}
+                className={`h-full rounded-2xl sm:rounded-3xl ${theme.bgCard} border ${theme.border} p-3.5 sm:p-7 text-center shadow-sm flex flex-col justify-between space-y-3 sm:space-y-4`}
               >
-                <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
-                  Nhà Gái
-                </span>
-                {wedding.bride.photoUrl && (
-                  <img
-                    src={wedding.bride.photoUrl}
-                    alt={wedding.bride.fullName}
-                    className="h-28 w-28 rounded-full object-cover mx-auto border-4 border-rose-100 shadow"
-                  />
-                )}
-                <div>
-                  <p className="text-xs text-stone-400">Cô Dâu</p>
-                  <h3 className="font-script text-4xl text-stone-800 mt-0.5">
-                    {wedding.bride.fullName}
-                  </h3>
+                <div className="space-y-2.5 sm:space-y-3">
+                  <span className={`inline-block rounded-full bg-rose-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
+                    Nhà Gái
+                  </span>
+                  {wedding.bride.photoUrl && (
+                    <img
+                      src={wedding.bride.photoUrl}
+                      alt={wedding.bride.fullName}
+                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
+                    />
+                  )}
+                  <div>
+                    <p className="text-[11px] sm:text-xs text-stone-400">Cô Dâu</p>
+                    <h3 className="font-script text-2xl sm:text-4xl text-stone-800 mt-0.5 leading-tight">
+                      {wedding.bride.fullName}
+                    </h3>
+                  </div>
+                  {wedding.bride.bio && (
+                    <p className={`hidden sm:block text-xs italic leading-relaxed ${theme.textMuted}`}>
+                      “{wedding.bride.bio}”
+                    </p>
+                  )}
                 </div>
-                {wedding.bride.bio && (
-                  <p className={`text-xs italic leading-relaxed ${theme.textMuted}`}>
-                    “{wedding.bride.bio}”
-                  </p>
-                )}
-                <div className={`pt-4 border-t ${theme.border} text-xs sm:text-sm space-y-1`}>
+                <div className={`pt-2.5 sm:pt-4 border-t ${theme.border} text-[11px] sm:text-sm space-y-1`}>
                   <p>
-                    Con ông: <strong className="font-semibold text-stone-800">{wedding.bride.fatherName}</strong>
+                    Ông: <strong className="font-semibold text-stone-800">{wedding.bride.fatherName}</strong>
                   </p>
                   <p>
-                    Con bà: <strong className="font-semibold text-stone-800">{wedding.bride.motherName}</strong>
+                    Bà: <strong className="font-semibold text-stone-800">{wedding.bride.motherName}</strong>
                   </p>
-                  <p className={`text-xs ${theme.textMuted} pt-1`}>{wedding.bride.familyAddress}</p>
+                  <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.bride.familyAddress}</p>
                 </div>
               </div>
             </div>
@@ -386,155 +365,161 @@ export const WeddingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — 2 TRANG CHUYỂN ĐỔI RÕ RÀNG, CÂN ĐỐI */}
-      {wedding.events.length > 0 && activeEvent && (
-        <section className={`py-16 sm:py-20 px-4 ${theme.bgAccentSoft}`}>
-          <div className="max-w-3xl mx-auto space-y-8">
+      {/* ĐẾM NGƯỢC — Đặt sau thông tin 2 người, trước Lễ Ăn Hỏi & Thành Hôn */}
+      <section className="pb-14 sm:pb-16 px-4">
+        <div className="max-w-md mx-auto text-center space-y-3">
+          <p className={`text-xs uppercase tracking-[0.22em] font-semibold ${theme.accent}`}>
+            Đếm ngược đến ngày chung đôi • {formattedDate}
+          </p>
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+            {[
+              { label: 'Ngày', val: countdown.days },
+              { label: 'Giờ', val: countdown.hours },
+              { label: 'Phút', val: countdown.minutes },
+              { label: 'Giây', val: countdown.seconds },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className={`rounded-2xl ${theme.bgCard} border ${theme.border} py-3 text-center shadow-sm`}
+              >
+                <div className={`text-2xl sm:text-3xl font-bold font-serif-wedding ${theme.accent}`}>
+                  {String(item.val).padStart(2, '0')}
+                </div>
+                <div className={`text-[11px] font-medium mt-0.5 ${theme.textMuted}`}>
+                  {item.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — HIỂN THỊ CẢ HAI CÙNG LÚC */}
+      {wedding.events.length > 0 && (
+        <section className={`py-14 sm:py-20 px-4 ${theme.bgAccentSoft}`}>
+          <div className="max-w-5xl mx-auto space-y-10">
             <div className="text-center space-y-2">
               <span className={`inline-block rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent} shadow-xs`}>
                 Lịch Trình Hôn Lễ
               </span>
               <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
-                Thời Gian &amp; Địa Điểm
+                Lễ Ăn Hỏi &amp; Lễ Thành Hôn
               </h2>
             </div>
 
-            {/* Thanh chuyển 2 trang: Lễ Ăn Hỏi | Lễ Thành Hôn */}
-            <div className="flex justify-center">
-              <div className="inline-flex flex-wrap justify-center gap-2 rounded-full bg-white p-1.5 shadow-sm border border-rose-100">
-                {wedding.events.map((evt, idx) => {
-                  const isActive = idx === activeEventIdx;
-                  return (
-                    <button
-                      key={evt.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveEventIdx(idx);
-                        setShowMap(false);
-                      }}
-                      className={`rounded-full px-5 sm:px-7 py-2.5 text-sm font-semibold transition-all ${
-                        isActive
-                          ? `${theme.accentBg} text-white shadow-md shadow-rose-200/70`
-                          : 'text-stone-600 hover:text-rose-600'
-                      }`}
-                    >
-                      {evt.title}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              {wedding.events.map((evt, idx) => {
+                const dt = evt.dateTime ? new Date(evt.dateTime) : null;
+                const validDt = dt && !Number.isNaN(dt.getTime());
+                const timeOnly = validDt
+                  ? dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                  : '';
+                const dateOnly = validDt
+                  ? dt.toLocaleDateString('vi-VN', {
+                      weekday: 'long',
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                    })
+                  : evt.dateTime;
 
-            {/* Nội dung trang sự kiện đang chọn — To, rõ ràng, cân đối */}
-            {(() => {
-              const dt = activeEvent.dateTime ? new Date(activeEvent.dateTime) : null;
-              const validDt = dt && !Number.isNaN(dt.getTime());
-              const timeOnly = validDt
-                ? dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                : '';
-              const dateOnly = validDt
-                ? dt.toLocaleDateString('vi-VN', {
-                    weekday: 'long',
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                  })
-                : activeEvent.dateTime;
+                const directionText =
+                  evt.directionLabel ||
+                  (idx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
+                const isMapOpen = Boolean(openMaps[evt.id]);
 
-              const directionText =
-                activeEvent.directionLabel ||
-                (activeEventIdx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
+                return (
+                  <div
+                    key={evt.id}
+                    className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-8 shadow-lg shadow-rose-100/50 flex flex-col justify-between space-y-5`}
+                  >
+                    <div className="space-y-4 text-center">
+                      {timeOnly && (
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-4 py-1 text-xs sm:text-sm font-semibold text-rose-600">
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>Lúc {timeOnly}</span>
+                        </div>
+                      )}
+                      <h3 className={`font-serif-wedding text-2xl sm:text-3xl font-bold ${theme.accent}`}>
+                        {evt.title}
+                      </h3>
 
-              return (
-                <div
-                  className={`rounded-[2rem] ${theme.bgCard} border ${theme.border} p-7 sm:p-10 shadow-lg shadow-rose-100/50 text-center space-y-6`}
-                >
-                  <div className="space-y-2">
-                    {timeOnly && (
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-4 py-1.5 text-sm font-semibold text-rose-600">
-                        <Clock className="h-4 w-4" />
-                        <span>Lúc {timeOnly}</span>
+                      <div className="space-y-3 text-left pt-1">
+                        <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 flex items-start gap-3">
+                          <div className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
+                            <Calendar className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-stone-400 font-medium">Thời gian</p>
+                            <p className="font-semibold text-sm sm:text-base text-stone-800 capitalize mt-0.5">
+                              {dateOnly}
+                            </p>
+                            {evt.lunarDate && (
+                              <p className="text-xs text-stone-500 mt-0.5">{evt.lunarDate}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 flex items-start gap-3">
+                          <div className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
+                            <MapPin className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-stone-400 font-medium">Địa điểm</p>
+                            <p className="font-semibold text-sm sm:text-base text-stone-800 mt-0.5">
+                              {evt.venueName}
+                            </p>
+                            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
+                              {evt.address}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    )}
-                    <h3 className={`font-serif-wedding text-3xl sm:text-4xl font-bold ${theme.accent}`}>
-                      {activeEvent.title}
-                    </h3>
-                  </div>
+                    </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-                    <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 sm:p-5 flex items-start gap-3">
-                      <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
-                        <Calendar className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-stone-400 font-medium">Thời gian</p>
-                        <p className="font-semibold text-base text-stone-800 capitalize mt-0.5">
-                          {dateOnly}
-                        </p>
-                        {activeEvent.lunarDate && (
-                          <p className="text-xs text-stone-500 mt-1">{activeEvent.lunarDate}</p>
+                    <div className="space-y-3 pt-1">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                        {evt.mapShareUrl && (
+                          <a
+                            href={evt.mapShareUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
+                          >
+                            <Navigation className="h-4 w-4 shrink-0" />
+                            <span>{directionText}</span>
+                          </a>
+                        )}
+
+                        {evt.mapEmbedUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenMaps((prev) => ({ ...prev, [evt.id]: !prev[evt.id] }))
+                            }
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/60 px-5 py-3 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100/70 transition"
+                          >
+                            <MapIcon className="h-4 w-4 shrink-0" />
+                            <span>{isMapOpen ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
+                          </button>
                         )}
                       </div>
-                    </div>
 
-                    <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 sm:p-5 flex items-start gap-3">
-                      <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
-                        <MapPin className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-stone-400 font-medium">Địa điểm tổ chức</p>
-                        <p className="font-semibold text-base text-stone-800 mt-0.5">
-                          {activeEvent.venueName}
-                        </p>
-                        <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                          {activeEvent.address}
-                        </p>
-                      </div>
+                      {isMapOpen && evt.mapEmbedUrl && (
+                        <div className="h-56 w-full rounded-2xl overflow-hidden border border-rose-100 shadow-inner bg-stone-100">
+                          <iframe
+                            title={evt.title}
+                            src={evt.mapEmbedUrl}
+                            className="w-full h-full border-0"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
-
-                  {/* Nút chỉ đường & nút bấm mở bản đồ bên dưới */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    {activeEvent.mapShareUrl && (
-                      <a
-                        href={activeEvent.mapShareUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
-                      >
-                        <Navigation className="h-4 w-4" />
-                        <span>{directionText}</span>
-                      </a>
-                    )}
-
-                    {activeEvent.mapEmbedUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setShowMap((prev) => !prev)}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/60 px-6 py-3.5 text-sm font-semibold text-rose-700 hover:bg-rose-100/70 transition"
-                      >
-                        <MapIcon className="h-4 w-4" />
-                        <span>{showMap ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Bản đồ chỉ hiện khi khách bấm "Xem bản đồ" */}
-                  {showMap && activeEvent.mapEmbedUrl && (
-                    <div className="pt-2">
-                      <div className="h-64 sm:h-72 w-full rounded-2xl overflow-hidden border border-rose-100 shadow-inner bg-stone-100">
-                        <iframe
-                          title={activeEvent.title}
-                          src={activeEvent.mapEmbedUrl}
-                          className="w-full h-full border-0"
-                          loading="lazy"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
@@ -673,41 +658,32 @@ export const WeddingPage: React.FC = () => {
                 className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"
               />
 
-              {/* Dropdown Tham dự */}
-              <div className="relative">
-                <select
-                  value={attending}
-                  onChange={(e) => setAttending(e.target.value as 'yes' | 'no' | 'maybe')}
-                  className="w-full appearance-none rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition cursor-pointer"
-                >
-                  <option value="yes">Mình chắc chắn sẽ tham dự</option>
-                  <option value="maybe">Mình chưa chắc chắn, sẽ báo lại sau</option>
-                  <option value="no">Rất tiếc, mình bận không đến được</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-rose-400" />
-              </div>
+              {/* Dropdown Tham dự (Tùy chỉnh hoàn toàn, không dùng select mặc định) */}
+              <SoftSelect
+                value={attending}
+                onChange={(val) => setAttending(val as 'yes' | 'no' | 'maybe')}
+                options={[
+                  { value: 'yes', label: 'Mình chắc chắn sẽ tham dự' },
+                  { value: 'maybe', label: 'Mình chưa chắc chắn, sẽ báo lại sau' },
+                  { value: 'no', label: 'Rất tiếc, mình bận không đến được' },
+                ]}
+              />
 
               {/* Dropdown Chọn sự kiện */}
               {wedding.events.length > 0 && (
-                <div className="relative">
-                  <select
-                    value={eventChoice}
-                    onChange={(e) => setEventChoice(e.target.value)}
-                    className="w-full appearance-none rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition cursor-pointer"
-                  >
-                    {wedding.events.map((evt) => (
-                      <option key={evt.id} value={evt.title}>
-                        Tham dự: {evt.title}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-rose-400" />
-                </div>
+                <SoftSelect
+                  value={eventChoice}
+                  onChange={setEventChoice}
+                  options={wedding.events.map((evt) => ({
+                    value: evt.title,
+                    label: `Tham dự: ${evt.title}`,
+                  }))}
+                />
               )}
 
               <textarea
                 rows={3}
-                placeholder="Gửi lời chúc đến cô dâu & chú rể (không bắt buộc)..."
+                placeholder="Gửi lời chúc đến cô dâu & chú rể..."
                 value={wish}
                 onChange={(e) => setWish(e.target.value)}
                 className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"

@@ -169,7 +169,7 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
       },
       {
         id: 'evt-2',
-        title: 'Lễ Thành Hôn (Ăn Cưới)',
+        title: 'Lễ Thành Hôn',
         dateTime: '2027-02-14T11:30',
         lunarDate: 'Nhằm ngày 09 tháng Giêng năm Đinh Mùi',
         venueName: 'Trung tâm Tiệc cưới White Palace',
