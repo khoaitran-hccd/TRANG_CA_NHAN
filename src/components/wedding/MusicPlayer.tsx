@@ -15,14 +15,19 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   autoPlayOnInteract,
 }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (!enabled || !url || !autoPlayOnInteract) return;
 
-    const tryPlay = () => {
+    const tryPlay = (e: Event) => {
+      if (buttonRef.current?.contains(e.target as Node)) {
+        cleanup();
+        return;
+      }
       const audio = audioRef.current;
-      if (!audio) return;
+      if (!audio || !audio.paused) return;
       audio
         .play()
         .then(() => {
@@ -47,7 +52,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   const toggle = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (playing) {
+    if (!audio.paused) {
       audio.pause();
       setPlaying(false);
     } else {
@@ -60,8 +65,9 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
 
   return (
     <>
-      <audio ref={audioRef} src={url} loop preload="none" />
+      <audio ref={audioRef} src={url} loop preload="auto" />
       <button
+        ref={buttonRef}
         type="button"
         onClick={toggle}
         aria-label={playing ? `Tạm dừng: ${title}` : `Phát nhạc: ${title}`}
