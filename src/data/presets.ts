@@ -162,11 +162,11 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     heroImageUrl:
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80',
     weddingDate: '2027-02-14T11:00:00',
-    invitationGreeting: 'Trân trọng kính mời',
+    invitationGreeting: 'Chung Vui Ngày Hạnh Phúc',
     invitationMessage:
-      'Sự hiện diện của Quý vị là niềm vinh hạnh lớn lao của gia đình chúng tôi trong ngày trọng đại này.',
+      'Sau hành trình yêu thương và gắn bó, chúng mình chính thức về chung một nhà. Rất mong có sự hiện diện của ông bà, cô bác, anh chị và những người bạn thân thiết để cùng nâng ly chúc mừng và sẻ chia khoảnh khắc ý nghĩa này!',
     thankYouMessage:
-      'Chân thành cảm ơn Quý vị, gia đình và bạn bè đã dành thời gian quý báu đến chung vui, gửi lời chúc phúc và đồng hành cùng chúng tôi trong hành trình mới.',
+      'Cảm ơn ông bà, cô bác, anh chị và bạn bè đã dành thời gian quý báu đến chung vui, gửi lời chúc phúc và đồng hành cùng chúng mình trong chặng đường mới.',
     groom: {
       fullName: 'Trần Đức Hùng',
       shortName: 'Đức Hùng',
@@ -198,7 +198,7 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     events: [
       {
         id: 'evt-1',
-        title: 'Lễ Ăn Hỏi',
+        title: 'Lễ Nạp Tài',
         dateTime: '2027-02-13T09:00',
         lunarDate: 'Nhằm ngày 08 tháng Giêng năm Đinh Mùi',
         venueName: 'Tư Gia Nhà Gái',

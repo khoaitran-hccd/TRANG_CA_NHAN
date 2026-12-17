@@ -231,8 +231,8 @@ export const WeddingPage: React.FC = () => {
           <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-[#d4af37]/60 bg-black/25 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em] text-[#fde68a]">
             <span>{formattedDate}</span>
           </div>
-          <p className="mt-5 text-sm text-white/90 max-w-md mx-auto leading-relaxed">
-            Trân trọng kính mời Quý vị đến chung vui trong ngày hạnh phúc của hai chúng tôi
+          <p className="mt-5 text-sm text-white/90 max-w-md mx-auto leading-relaxed italic">
+            “Giữa thế gian rộng lớn, tìm được một người để nắm tay đi hết cuộc đời là điều kỳ diệu nhất.”
           </p>
           <div className="mt-8">
             <a
@@ -246,112 +246,77 @@ export const WeddingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. LỜI MỜI: CHÚ RỂ & CÔ DÂU SONG HÀNH HAI BÊN + ẢNH TỈ LỆ DÀI */}
+      {/* 2. LỜI MỜI & ẢNH LỚN CẶP ĐÔI HÒA LÀM 1 VỚI GLASS OVERLAY 2 BÊN GIA ĐÌNH */}
       <section id="invitation" className="py-14 sm:py-20 px-3 sm:px-4">
-        <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
-          {/* Lời mời */}
+        <div className="max-w-4xl mx-auto space-y-10 sm:space-y-12">
+          {/* Lời mời (bỏ nhãn Thư Mời Cưới) */}
           <Reveal variant="morph">
             <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
-              <span className="inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/60 shadow-xs">
-                Thư Mời Cưới
-              </span>
               <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-[#7f1d1d]">
                 {wedding.invitationGreeting}
               </h2>
+              <GoldDivider />
               <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
                 {wedding.invitationMessage}
               </p>
             </div>
           </Reveal>
 
-          {/* Bố cục song hành: Trên mobile ảnh ở trên, 2 nhà nằm 2 bên dưới; Trên desktop Nhà Trai - Ảnh - Nhà Gái */}
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-center">
-            {/* Nhà Trai (Trái) — Bỏ nhãn Nhà Trai */}
-            <Reveal variant="slide-left" delayMs={100} className="col-span-1 md:col-span-4 order-2 md:order-1 h-full">
-              <div className="h-full rounded-2xl sm:rounded-3xl bg-white border-2 border-[#d4af37]/60 overflow-hidden shadow-lg shadow-stone-300/30 flex flex-col justify-between">
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d]" />
-                <div className="p-3.5 sm:p-6 text-center flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                  <div className="space-y-2.5 sm:space-y-3 pt-1">
-                    {wedding.groom.photoUrl && (
-                      <img
-                        src={wedding.groom.photoUrl}
-                        alt={wedding.groom.fullName}
-                        className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-[#d4af37]/70 shadow"
-                      />
-                    )}
-                    <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
-                      <p className="text-[11px] sm:text-xs text-[#991b1b]/70 font-medium">Chú Rể</p>
-                      <h3 className="font-script text-[32px] sm:text-4xl text-[#7f1d1d] mt-0.5 leading-tight whitespace-nowrap">
+          {/* 1 ảnh lớn của cặp đôi + phần chân làm mờ glass ghi thông tin 2 bên hòa vào làm 1 */}
+          <Reveal variant="morph" delayMs={100}>
+            <div className="relative min-h-[540px] sm:min-h-[640px] rounded-[2rem] overflow-hidden border-2 border-[#d4af37]/70 shadow-2xl shadow-stone-400/30 flex flex-col justify-end">
+              <img
+                src={invitePhoto}
+                alt="Ảnh cặp đôi"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              {/* Dải chuyển mờ hòa quyện ảnh với phần chữ bên dưới */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+
+              {/* Phần chân hiệu ứng Glass mờ chứa thông tin 2 bên gia đình (không avatar, không lặp tên) */}
+              <div className="relative z-10 m-3 sm:m-5 rounded-2xl sm:rounded-3xl bg-black/30 backdrop-blur-md border border-[#d4af37]/45 p-4 sm:p-7 text-white shadow-lg">
+                <div className="grid grid-cols-2 divide-x divide-white/20">
+                  {/* Bên Chú Rể */}
+                  <div className="pr-3 sm:pr-6 text-center space-y-1.5 sm:space-y-2 flex flex-col justify-between">
+                    <div>
+                      <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#fde68a] font-medium">
+                        Chú Rể
+                      </p>
+                      <h3 className="font-script text-[28px] sm:text-4xl text-white mt-0.5 leading-tight whitespace-nowrap">
                         {wedding.groom.shortName}
                       </h3>
                     </div>
-                    {wedding.groom.bio && (
-                      <p className={`hidden sm:block text-xs italic leading-relaxed ${theme.textMuted}`}>
-                        “{wedding.groom.bio}”
+                    <div className="pt-2 border-t border-white/15 text-[11px] sm:text-sm space-y-0.5 text-white/90">
+                      <p className="font-medium">{wedding.groom.fatherName}</p>
+                      <p className="font-medium">{wedding.groom.motherName}</p>
+                      <p className="text-[10px] sm:text-xs text-white/70 pt-0.5">
+                        {wedding.groom.familyAddress}
                       </p>
-                    )}
+                    </div>
                   </div>
-                  <div className="pt-2.5 sm:pt-4 border-t border-[#d4af37]/40 text-[11px] sm:text-sm space-y-1">
-                    <p className="font-semibold text-stone-800">{wedding.groom.fatherName}</p>
-                    <p className="font-semibold text-stone-800">{wedding.groom.motherName}</p>
-                    <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.groom.familyAddress}</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
 
-            {/* Ảnh cặp đôi tỉ lệ dài */}
-            <Reveal variant="morph" className="col-span-2 md:col-span-4 order-1 md:order-2">
-              <div className="max-w-[270px] sm:max-w-[320px] md:max-w-none mx-auto rounded-[1.75rem] sm:rounded-[2rem] p-2 sm:p-2.5 bg-white border-2 border-[#d4af37]/70 shadow-xl shadow-stone-400/25">
-                <div className="aspect-[2/3] overflow-hidden rounded-[1.35rem] sm:rounded-[1.5rem] bg-[#faf6f0]">
-                  <img
-                    src={invitePhoto}
-                    alt="Ảnh cặp đôi"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <p className="py-2 text-center font-script text-2xl text-[#991b1b] flex items-center justify-center gap-1.5">
-                  <span>{wedding.groom.shortName}</span>
-                  <Heart className="h-4 w-4 text-[#b45309] fill-[#991b1b]" />
-                  <span>{wedding.bride.shortName}</span>
-                </p>
-              </div>
-            </Reveal>
-
-            {/* Nhà Gái (Phải) — Bỏ nhãn Nhà Gái */}
-            <Reveal variant="slide-right" delayMs={100} className="col-span-1 md:col-span-4 order-3 h-full">
-              <div className="h-full rounded-2xl sm:rounded-3xl bg-white border-2 border-[#d4af37]/60 overflow-hidden shadow-lg shadow-stone-300/30 flex flex-col justify-between">
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d]" />
-                <div className="p-3.5 sm:p-6 text-center flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                  <div className="space-y-2.5 sm:space-y-3 pt-1">
-                    {wedding.bride.photoUrl && (
-                      <img
-                        src={wedding.bride.photoUrl}
-                        alt={wedding.bride.fullName}
-                        className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-[#d4af37]/70 shadow"
-                      />
-                    )}
-                    <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
-                      <p className="text-[11px] sm:text-xs text-[#991b1b]/70 font-medium">Cô Dâu</p>
-                      <h3 className="font-script text-[32px] sm:text-4xl text-[#7f1d1d] mt-0.5 leading-tight whitespace-nowrap">
+                  {/* Bên Cô Dâu */}
+                  <div className="pl-3 sm:pl-6 text-center space-y-1.5 sm:space-y-2 flex flex-col justify-between">
+                    <div>
+                      <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#fde68a] font-medium">
+                        Cô Dâu
+                      </p>
+                      <h3 className="font-script text-[28px] sm:text-4xl text-white mt-0.5 leading-tight whitespace-nowrap">
                         {wedding.bride.shortName}
                       </h3>
                     </div>
-                    {wedding.bride.bio && (
-                      <p className={`hidden sm:block text-xs italic leading-relaxed ${theme.textMuted}`}>
-                        “{wedding.bride.bio}”
+                    <div className="pt-2 border-t border-white/15 text-[11px] sm:text-sm space-y-0.5 text-white/90">
+                      <p className="font-medium">{wedding.bride.fatherName}</p>
+                      <p className="font-medium">{wedding.bride.motherName}</p>
+                      <p className="text-[10px] sm:text-xs text-white/70 pt-0.5">
+                        {wedding.bride.familyAddress}
                       </p>
-                    )}
-                  </div>
-                  <div className="pt-2.5 sm:pt-4 border-t border-[#d4af37]/40 text-[11px] sm:text-sm space-y-1">
-                    <p className="font-semibold text-stone-800">{wedding.bride.fatherName}</p>
-                    <p className="font-semibold text-stone-800">{wedding.bride.motherName}</p>
-                    <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.bride.familyAddress}</p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -395,7 +360,7 @@ export const WeddingPage: React.FC = () => {
                 Lịch Trình Hôn Lễ
               </span>
               <h2 className="font-serif-wedding text-[26px] sm:text-5xl font-semibold text-[#7f1d1d] leading-snug">
-                <span className="whitespace-nowrap">Lễ Ăn Hỏi</span> •{' '}
+                <span className="whitespace-nowrap">Lễ Nạp Tài</span> •{' '}
                 <span className="whitespace-nowrap">Lễ Thành Hôn</span>
               </h2>
             </div>
@@ -601,8 +566,7 @@ export const WeddingPage: React.FC = () => {
                   </h2>
                   <GoldDivider />
                   <p className={`text-sm ${theme.textMuted} max-w-md mx-auto leading-relaxed pt-1`}>
-                    Sự hiện diện của Quý vị là món quà trân quý nhất. Nếu không thể đến chung vui trực
-                    tiếp, Quý vị có thể gửi lời chúc và tấm lòng đến hai gia đình qua đây.
+                    Sự hiện diện và lời chúc phúc của anh chị, bạn bè là món quà vô giá đối với chúng mình. Mọi tấm lòng yêu thương xin được trân trọng gửi gắm tại đây.
                   </p>
                 </div>
 
@@ -777,15 +741,12 @@ export const WeddingPage: React.FC = () => {
               closingPhoto ? 'md:col-span-7 text-center md:text-left' : 'md:col-span-12 text-center'
             } space-y-3`}
           >
-            <span className="inline-block rounded-full bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/50 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest">
-              Lời Cảm Ơn
-            </span>
             <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold text-[#7f1d1d]">
-              Trân Trọng Cảm Ơn Quý Vị
+              Chân Thành Cảm Ơn
             </h2>
             <p className={`text-sm leading-relaxed ${theme.textMuted}`}>
               {wedding.thankYouMessage ||
-                'Chân thành cảm ơn Quý vị đã dành thời gian quý báu đến chung vui và gửi lời chúc phúc tốt đẹp nhất đến gia đình chúng tôi.'}
+                'Cảm ơn ông bà, cô bác, anh chị và bạn bè đã dành thời gian quý báu đến chung vui, gửi lời chúc phúc và đồng hành cùng chúng mình trong chặng đường mới.'}
             </p>
             <p className="font-script text-4xl pt-2 text-[#991b1b] flex items-center justify-center md:justify-start gap-2">
               <span>{wedding.groom.shortName}</span>
