@@ -25,6 +25,39 @@ import {
 } from '../lib/storage';
 import { RsvpEntry, WeddingData } from '../types/wedding';
 
+const BANK_CODE_MAP: Record<string, string> = {
+  vietcombank: 'VCB',
+  vcb: 'VCB',
+  techcombank: 'TCB',
+  tcb: 'TCB',
+  mbbank: 'MB',
+  mb: 'MB',
+  acb: 'ACB',
+  bidv: 'BIDV',
+  vietinbank: 'ICB',
+  vpbank: 'VPB',
+  tpbank: 'TPB',
+  sacombank: 'STB',
+  agribank: 'VBA',
+  vib: 'VIB',
+  hdbank: 'HDB',
+  shb: 'SHB',
+  ocb: 'OCB',
+  msb: 'MSB',
+};
+
+function getQrImageUrl(qrUrl: string, bankName: string, account: string, owner: string): string {
+  if (qrUrl?.trim()) return qrUrl.trim();
+  const normalized = bankName.toLowerCase().replace(/\s+/g, '');
+  const code = Object.entries(BANK_CODE_MAP).find(([k]) => normalized.includes(k))?.[1];
+  if (code && account.trim()) {
+    return `https://img.vietqr.io/image/${code}-${encodeURIComponent(
+      account.trim()
+    )}-compact2.png?accountName=${encodeURIComponent(owner.trim())}`;
+  }
+  return '';
+}
+
 function getTimeLeft(targetIso: string) {
   const diff = new Date(targetIso).getTime() - Date.now();
   if (Number.isNaN(diff) || diff <= 0) {
@@ -50,6 +83,7 @@ export const WeddingPage: React.FC = () => {
 
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [giftModalRole, setGiftModalRole] = useState<'groom' | 'bride' | null>(null);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
   const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
@@ -154,10 +188,10 @@ export const WeddingPage: React.FC = () => {
           Đường dẫn có thể chưa đúng hoặc thiệp chưa được xuất bản.
         </p>
         <Link
-          to="/admin"
+          to="/"
           className="rounded-full bg-rose-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-rose-800"
         >
-          Vào trang Quản lý
+          Về trang chủ
         </Link>
       </div>
     );
@@ -422,70 +456,47 @@ export const WeddingPage: React.FC = () => {
         </section>
       )}
 
-      {/* GIFT / QR CODE */}
+      {/* GIFT / QR CODE (Tinh tế: ẩn STK & QR, chỉ hiện khi khách bấm chọn) */}
       {(wedding.groom.bankAccount ||
         wedding.bride.bankAccount ||
         wedding.groom.qrUrl ||
         wedding.bride.qrUrl) && (
         <section className="py-14 px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-rose-100 text-rose-700 mb-3">
-              <Gift className="h-6 w-6" />
-            </div>
-            <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold mb-2">
-              Hộp Mừng Cưới
-            </h2>
-            <p className={`text-sm ${theme.textMuted} mb-8`}>
-              Cảm ơn Quý vị đã gửi gắm tình cảm và lời chúc phúc đến hai gia đình.
-            </p>
+          <div className="max-w-2xl mx-auto">
+            <div
+              className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-8 sm:p-10 text-center shadow-sm space-y-5`}
+            >
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
+                <Gift className="h-5 w-5" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold">
+                  Gửi Trao Yêu Thương
+                </h2>
+                <p className={`text-sm ${theme.textMuted} max-w-md mx-auto leading-relaxed`}>
+                  Sự hiện diện của Quý vị là món quà trân quý nhất. Nếu không thể đến chung vui trực
+                  tiếp, Quý vị có thể gửi lời chúc và tấm lòng đến hai gia đình qua đây.
+                </p>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {[
-                { label: 'Mừng cưới Chú Rể', person: wedding.groom },
-                { label: 'Mừng cưới Cô Dâu', person: wedding.bride },
-              ].map(({ label, person }) => (
-                <div
-                  key={label}
-                  className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 shadow-sm space-y-3`}
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setGiftModalRole('groom')}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-6 py-3 text-sm font-medium text-white shadow-sm transition`}
                 >
-                  <h3 className={`font-semibold ${theme.accent}`}>{label}</h3>
-                  {person.qrUrl && (
-                    <img
-                      src={person.qrUrl}
-                      alt={label}
-                      className="h-44 w-44 mx-auto rounded-xl object-contain border border-stone-200 p-1 bg-white"
-                    />
-                  )}
-                  <div className="text-sm space-y-1">
-                    <p className="font-semibold">{person.bankName}</p>
-                    <p className="font-mono text-base font-bold">{person.bankAccount}</p>
-                    <p className={`text-xs ${theme.textMuted}`}>{person.bankOwner}</p>
-                  </div>
-                  {person.bankAccount && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(person.bankAccount);
-                        setCopiedAcc(person.bankAccount);
-                        setTimeout(() => setCopiedAcc(null), 2000);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3.5 py-1.5 text-xs font-medium hover:bg-stone-50"
-                    >
-                      {copiedAcc === person.bankAccount ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                          <span>Đã copy STK</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>Copy số tài khoản</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-              ))}
+                  <Heart className="h-4 w-4" />
+                  <span>Mừng Chú Rể ({wedding.groom.shortName})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiftModalRole('bride')}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border ${theme.border} bg-white px-6 py-3 text-sm font-medium ${theme.accent} hover:bg-stone-50 shadow-sm transition`}
+                >
+                  <Heart className="h-4 w-4" />
+                  <span>Mừng Cô Dâu ({wedding.bride.shortName})</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -612,6 +623,120 @@ export const WeddingPage: React.FC = () => {
           Thank You! — {wedding.groom.shortName} &amp; {wedding.bride.shortName}
         </p>
       </footer>
+
+      {/* GIFT QR MODAL */}
+      {giftModalRole && (() => {
+        const person = giftModalRole === 'groom' ? wedding.groom : wedding.bride;
+        const qrSrc = getQrImageUrl(
+          person.qrUrl,
+          person.bankName,
+          person.bankAccount,
+          person.bankOwner
+        );
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setGiftModalRole(null)}
+          >
+            <div
+              className="relative w-full max-w-sm rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-stone-100 text-center space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setGiftModalRole(null)}
+                className="absolute top-4 right-4 rounded-full p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                aria-label="Đóng"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <div className="space-y-1">
+                <p className={`text-xs uppercase tracking-widest ${theme.accent}`}>
+                  Hộp Mừng Cưới
+                </p>
+                <h3 className="font-serif-wedding text-2xl font-semibold text-stone-900">
+                  {giftModalRole === 'groom'
+                    ? `Mừng Chú Rể — ${wedding.groom.shortName}`
+                    : `Mừng Cô Dâu — ${wedding.bride.shortName}`}
+                </h3>
+              </div>
+
+              {/* Switch tab Chú rể / Cô dâu */}
+              <div className="grid grid-cols-2 rounded-full bg-stone-100 p-1 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setGiftModalRole('groom')}
+                  className={`rounded-full py-1.5 transition ${
+                    giftModalRole === 'groom'
+                      ? 'bg-white text-stone-900 shadow-xs'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Nhà Trai ({wedding.groom.shortName})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGiftModalRole('bride')}
+                  className={`rounded-full py-1.5 transition ${
+                    giftModalRole === 'bride'
+                      ? 'bg-white text-stone-900 shadow-xs'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Nhà Gái ({wedding.bride.shortName})
+                </button>
+              </div>
+
+              {qrSrc ? (
+                <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-3 inline-block">
+                  <img
+                    src={qrSrc}
+                    alt={`QR ${person.fullName}`}
+                    className="h-52 w-52 mx-auto rounded-xl object-contain bg-white"
+                  />
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-stone-200 py-10 text-xs text-stone-400">
+                  Chưa cập nhật ảnh mã QR
+                </div>
+              )}
+
+              <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 text-sm space-y-1">
+                <p className="font-semibold text-stone-800">{person.bankName}</p>
+                <p className="font-mono text-base font-bold text-stone-900 tracking-wide">
+                  {person.bankAccount}
+                </p>
+                <p className="text-xs text-stone-500 uppercase">{person.bankOwner}</p>
+              </div>
+
+              {person.bankAccount && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(person.bankAccount);
+                    setCopiedAcc(person.bankAccount);
+                    setTimeout(() => setCopiedAcc(null), 2000);
+                  }}
+                  className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-4 py-2.5 text-sm font-medium text-white transition`}
+                >
+                  {copiedAcc === person.bankAccount ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      <span>Đã copy số tài khoản</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>Copy số tài khoản</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* LIGHTBOX */}
       {lightboxIdx !== null && wedding.gallery[lightboxIdx] && (

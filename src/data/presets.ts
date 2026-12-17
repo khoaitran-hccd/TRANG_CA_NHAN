@@ -215,3 +215,16 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     ...overrides,
   };
 };
+
+/**
+ * DANH SÁCH THIỆP CƯỚI CÁC CẶP ĐÔI (Sửa trực tiếp tại đây rồi nhắn "up")
+ * - Phần tử đầu tiên là thiệp mặc định khi vào trang chủ (/)
+ * - Mỗi cặp đôi có 1 `slug` riêng để truy cập theo link: https://tenmiencuaban/<slug>
+ */
+export const WEDDINGS: WeddingData[] = [
+  createDefaultWedding({
+    id: 'minh-lan',
+    slug: 'minh-lan',
+  }),
+];
+
