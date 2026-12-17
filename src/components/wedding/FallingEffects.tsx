@@ -1,15 +1,18 @@
 import React, { useMemo } from 'react';
 import { EffectType } from '../../types/wedding';
 
+const SYMBOLS = ['🌸', '❤️', '🌺', '💕', '🌸', '💗'];
+
 export const FallingEffects: React.FC<{ type: EffectType }> = ({ type }) => {
   const particles = useMemo(() => {
     if (type === 'none') return [];
-    return Array.from({ length: 16 }).map((_, i) => ({
+    return Array.from({ length: 18 }).map((_, i) => ({
       id: i,
-      left: `${(i * 6.5 + (i % 3) * 2) % 98}%`,
-      delay: `${(i * 0.7) % 8}s`,
-      duration: `${9 + (i % 5) * 2}s`,
-      size: 12 + (i % 4) * 4,
+      left: `${(i * 5.7 + (i % 4) * 2.1) % 97}%`,
+      delay: `${(i * 0.65) % 9}s`,
+      duration: `${8.5 + (i % 5) * 1.9}s`,
+      size: 13 + (i % 4) * 4,
+      symbol: type === 'hearts' ? (i % 2 === 0 ? '❤️' : '💕') : SYMBOLS[i % SYMBOLS.length],
     }));
   }, [type]);
 
@@ -20,7 +23,7 @@ export const FallingEffects: React.FC<{ type: EffectType }> = ({ type }) => {
       {particles.map((p) => (
         <span
           key={p.id}
-          className="animate-petal absolute -top-8 select-none opacity-75"
+          className="animate-petal absolute -top-10 select-none opacity-80 drop-shadow-xs"
           style={{
             left: p.left,
             animationDelay: p.delay,
@@ -28,7 +31,7 @@ export const FallingEffects: React.FC<{ type: EffectType }> = ({ type }) => {
             fontSize: `${p.size}px`,
           }}
         >
-          {type === 'hearts' ? '❤️' : '✨'}
+          {p.symbol}
         </span>
       ))}
     </div>

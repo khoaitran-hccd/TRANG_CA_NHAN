@@ -15,25 +15,28 @@
   font-family: 'Playfair Display', serif;
 }
 
-@keyframes floatDown {
+@keyframes swayFall {
   0% {
-    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    transform: translateY(-10vh) translateX(0px) rotate(0deg) scale(0.9);
     opacity: 0;
   }
-  10% {
-    opacity: 0.85;
+  12% {
+    opacity: 0.9;
   }
-  90% {
+  50% {
+    transform: translateY(48vh) translateX(28px) rotate(180deg) scale(1.05);
+  }
+  88% {
     opacity: 0.85;
   }
   100% {
-    transform: translateY(105vh) translateX(30px) rotate(360deg);
+    transform: translateY(106vh) translateX(-18px) rotate(360deg) scale(0.95);
     opacity: 0;
   }
 }
 
 .animate-petal {
-  animation: floatDown linear infinite;
+  animation: swayFall linear infinite;
 }
 
 @keyframes spinSlow {
@@ -54,13 +57,13 @@
     transform: scale(1);
   }
   15% {
-    transform: scale(1.18);
+    transform: scale(1.2);
   }
   30% {
     transform: scale(1);
   }
   45% {
-    transform: scale(1.12);
+    transform: scale(1.14);
   }
   65% {
     transform: scale(1);
@@ -68,7 +71,7 @@
 }
 
 .animate-heartbeat {
-  animation: heartbeat 2.4s ease-in-out infinite;
+  animation: heartbeat 2.2s ease-in-out infinite;
 }
 
 @keyframes heroMorphIn {
@@ -86,4 +89,56 @@
 
 .animate-hero-morph {
   animation: heroMorphIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kenburns {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1%, -1%, 0);
+  }
+}
+
+.animate-kenburns {
+  animation: kenburns 22s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: shimmerSweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes burstUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-90px) scale(1.35);
+  }
+}
+
+.animate-burst-up {
+  animation: burstUp 1.2s ease-out forwards;
 }

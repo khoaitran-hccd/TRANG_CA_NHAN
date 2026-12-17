@@ -171,10 +171,11 @@ export const WeddingPage: React.FC = () => {
         eventChoice,
         wish: wish.trim(),
       });
-      setGuestName('');
       setWish('');
       setSubmittedOk(true);
-      setTimeout(() => setSubmittedOk(false), 4500);
+      setTimeout(() => {
+        setRsvpOpen(false);
+      }, 1800);
     } finally {
       setSubmitting(false);
     }
@@ -228,13 +229,13 @@ export const WeddingPage: React.FC = () => {
         autoPlayOnInteract={wedding.music.autoPlayOnInteract}
       />
 
-      {/* 1. HERO COVER — Full 100dvh không bị hở dải trắng bên dưới */}
-      <section className="relative min-h-[100dvh] flex items-center justify-center text-center text-white p-4 sm:p-8">
+      {/* 1. HERO COVER — Full 100dvh + Ken Burns motion */}
+      <section className="relative min-h-[100dvh] flex items-center justify-center text-center text-white p-4 sm:p-8 overflow-hidden">
         {wedding.heroImageUrl && (
           <img
             src={wedding.heroImageUrl}
             alt="Wedding Hero"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="animate-kenburns absolute inset-0 h-full w-full object-cover"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-[#3b0a0a]/80" />
@@ -255,7 +256,7 @@ export const WeddingPage: React.FC = () => {
           <div className="mt-8">
             <a
               href="#invitation"
-              className={`inline-flex items-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#e5c98b]/50 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/30 hover:scale-[1.03] transition`}
+              className={`btn-shimmer inline-flex items-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#e5c98b]/60 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/30 hover:scale-[1.04] transition`}
             >
               <Heart className="h-4 w-4 fill-white" />
               <span>Mở Thiệp Mời</span>
@@ -289,11 +290,11 @@ export const WeddingPage: React.FC = () => {
 
           {/* 1 ảnh lớn của cặp đôi + phần chân làm mờ glass ghi thông tin 2 bên hòa vào làm 1 */}
           <Reveal variant="morph" delayMs={100}>
-            <div className="relative min-h-[540px] sm:min-h-[640px] rounded-[2rem] overflow-hidden border-2 border-[#d4af37]/70 shadow-2xl shadow-stone-400/30 flex flex-col justify-end">
+            <div className="relative min-h-[540px] sm:min-h-[640px] rounded-[2rem] overflow-hidden border-2 border-[#d4af37]/70 shadow-2xl shadow-stone-400/30 flex flex-col justify-end group">
               <img
                 src={invitePhoto}
                 alt="Ảnh cặp đôi"
-                className="absolute inset-0 h-full w-full object-cover"
+                className="animate-kenburns absolute inset-0 h-full w-full object-cover"
               />
               {/* Dải chuyển mờ hòa quyện ảnh với phần chữ bên dưới */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
@@ -487,7 +488,7 @@ export const WeddingPage: React.FC = () => {
                         href={evt.mapShareUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition`}
+                        className={`btn-shimmer inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.03] transition`}
                       >
                         <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#fde68a]" />
                         <span>{directionText}</span>
@@ -599,7 +600,7 @@ export const WeddingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setGiftModalRole('groom')}
-                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/70 px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.02] transition`}
+                    className={`btn-shimmer w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/70 px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.03] transition`}
                   >
                     <Heart className="h-4 w-4 text-[#fde68a]" />
                     <span>Mừng Chú Rể ({wedding.groom.shortName})</span>
@@ -644,13 +645,43 @@ export const WeddingPage: React.FC = () => {
                 <div className="pt-1">
                   <button
                     type="button"
-                    onClick={() => setRsvpOpen(true)}
-                    className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/70 px-8 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.02] transition`}
+                    onClick={() => {
+                      setSubmittedOk(false);
+                      setRsvpOpen(true);
+                    }}
+                    className={`btn-shimmer inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/70 px-8 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.03] transition`}
                   >
-                    <Send className="h-4 w-4 text-[#fde68a]" />
-                    <span>Xác Nhận Tham Dự</span>
+                    {submittedOk ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#fde68a]" />
+                        <span>Đã Gửi Xác Nhận • Gửi Lại</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 text-[#fde68a]" />
+                        <span>Xác Nhận Tham Dự</span>
+                      </>
+                    )}
                   </button>
                 </div>
+              </div>
+            ) : submittedOk ? (
+              <div className="relative p-10 text-center space-y-4 animate-hero-morph overflow-hidden">
+                {/* Hiệu ứng tim bay bùng nổ khi gửi thành công */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center gap-6" aria-hidden="true">
+                  <span className="animate-burst-up text-2xl">❤️</span>
+                  <span className="animate-burst-up text-xl" style={{ animationDelay: '0.12s' }}>🌸</span>
+                  <span className="animate-burst-up text-2xl" style={{ animationDelay: '0.24s' }}>💕</span>
+                </div>
+                <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-emerald-600 text-white shadow-lg mx-auto">
+                  <Check className="h-7 w-7" />
+                </div>
+                <h3 className="font-serif-wedding text-2xl font-bold text-[#7f1d1d]">
+                  Gửi Xác Nhận Thành Công!
+                </h3>
+                <p className="text-sm text-stone-600">
+                  Cảm ơn bạn đã xác nhận và gửi lời chúc đến hai gia đình.
+                </p>
               </div>
             ) : (
               <form
@@ -721,21 +752,20 @@ export const WeddingPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.01] transition disabled:opacity-50`}
+                  className={`btn-shimmer w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.01] transition disabled:opacity-70`}
                 >
                   {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin text-[#fde68a]" />
+                      <span>Đang gửi xác nhận...</span>
+                    </>
                   ) : (
-                    <Send className="h-4 w-4 text-[#fde68a]" />
+                    <>
+                      <Send className="h-4 w-4 text-[#fde68a]" />
+                      <span>Gửi Xác Nhận</span>
+                    </>
                   )}
-                  <span>Gửi Xác Nhận</span>
                 </button>
-
-                {submittedOk && (
-                  <p className="text-xs text-emerald-700 font-medium text-center">
-                    Cảm ơn bạn đã xác nhận và gửi lời chúc đến hai gia đình!
-                  </p>
-                )}
               </form>
             )}
           </div>
