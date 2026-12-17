@@ -84,6 +84,7 @@ export const WeddingPage: React.FC = () => {
 
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [giftModalRole, setGiftModalRole] = useState<'groom' | 'bride' | null>(null);
+  const [rsvpOpen, setRsvpOpen] = useState(false);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
   const [guestName, setGuestName] = useState('');
@@ -630,87 +631,125 @@ export const WeddingPage: React.FC = () => {
         </section>
       )}
 
-      {/* 6. XÁC NHẬN THAM DỰ (Bỏ SĐT, bỏ Số lượng, bỏ Sổ lưu bút, dropdown mềm đẹp) */}
+      {/* 6. XÁC NHẬN THAM DỰ (Bấm vào mới mở form đầy đủ, có hoa văn sang trọng) */}
       <section className="py-16 px-4">
         <Reveal variant="morph">
         <div className="max-w-xl mx-auto">
-          <form
-            onSubmit={handleRsvpSubmit}
-            className="rounded-3xl bg-white border-2 border-[#d4af37]/60 overflow-hidden shadow-xl shadow-stone-300/30"
-          >
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d]" />
-            <div className="p-7 sm:p-9 space-y-5">
-              <div className="text-center space-y-2">
-                <h2 className="font-serif-wedding text-3xl font-semibold text-[#7f1d1d]">
-                  Xác Nhận Tham Dự
-                </h2>
-                <GoldDivider />
-                <p className={`text-xs sm:text-sm ${theme.textMuted}`}>
-                  Cho chúng mình biết bạn sẽ đến chung vui nhé!
-                </p>
+          <div className="relative rounded-3xl bg-gradient-to-b from-white via-[#fffdf9] to-[#faf4ea] border-2 border-[#d4af37]/70 ring-1 ring-inset ring-[#d4af37]/30 overflow-hidden shadow-xl shadow-stone-300/30">
+            <GoldCorners />
+
+            {!rsvpOpen ? (
+              <div className="p-8 sm:p-11 text-center space-y-5">
+                <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-b from-[#991b1b] to-[#7f1d1d] text-[#fde68a] border-2 border-[#d4af37]/70 shadow-md">
+                  <Send className="h-5 w-5" />
+                </div>
+                <div className="space-y-2.5">
+                  <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold text-[#881337]">
+                    Xác Nhận Tham Dự
+                  </h2>
+                  <GoldDivider />
+                  <p className={`text-sm ${theme.textMuted} max-w-md mx-auto leading-relaxed pt-1`}>
+                    Sự hiện diện của bạn là niềm hạnh phúc của hai gia đình. Hãy xác nhận tham dự để chúng mình đón tiếp chu đáo nhé!
+                  </p>
+                </div>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setRsvpOpen(true)}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/70 px-8 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.02] transition`}
+                  >
+                    <Send className="h-4 w-4 text-[#fde68a]" />
+                    <span>Xác Nhận Tham Dự</span>
+                  </button>
+                </div>
               </div>
-
-              <div className="space-y-3.5">
-                <input
-                  required
-                  placeholder="Tên của bạn *"
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full rounded-2xl border border-[#d4af37]/50 bg-[#faf6f0] px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#991b1b] focus:bg-white focus:ring-4 focus:ring-[#991b1b]/10 transition"
-                />
-
-                {/* Dropdown Tham dự */}
-                <SoftSelect
-                  value={attending}
-                  onChange={(val) => setAttending(val as 'yes' | 'no' | 'maybe')}
-                  options={[
-                    { value: 'yes', label: 'Mình chắc chắn sẽ tham dự' },
-                    { value: 'maybe', label: 'Mình chưa chắc chắn, sẽ báo lại sau' },
-                    { value: 'no', label: 'Rất tiếc, mình bận không đến được' },
-                  ]}
-                />
-
-                {/* Dropdown Chọn sự kiện */}
-                {wedding.events.length > 0 && (
-                  <SoftSelect
-                    value={eventChoice}
-                    onChange={setEventChoice}
-                    options={wedding.events.map((evt) => ({
-                      value: evt.title,
-                      label: `Tham dự: ${evt.title}`,
-                    }))}
-                  />
-                )}
-
-                <textarea
-                  rows={3}
-                  placeholder="Gửi lời chúc đến cô dâu và chú rể..."
-                  value={wish}
-                  onChange={(e) => setWish(e.target.value)}
-                  className="w-full rounded-2xl border border-[#d4af37]/50 bg-[#faf6f0] px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#991b1b] focus:bg-white focus:ring-4 focus:ring-[#991b1b]/10 transition"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.01] transition disabled:opacity-50`}
+            ) : (
+              <form
+                onSubmit={handleRsvpSubmit}
+                className="p-7 sm:p-9 space-y-5 animate-hero-morph"
               >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4 text-[#fde68a]" />
-                )}
-                <span>Gửi Xác Nhận</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setRsvpOpen(false)}
+                  className="absolute top-4 right-4 z-10 rounded-full p-1.5 text-stone-400 hover:bg-[#f4ece2] hover:text-[#991b1b] transition"
+                  aria-label="Thu gọn"
+                  title="Thu gọn"
+                >
+                  <X className="h-5 w-5" />
+                </button>
 
-              {submittedOk && (
-                <p className="text-xs text-emerald-700 font-medium text-center">
-                  Cảm ơn bạn đã xác nhận và gửi lời chúc đến hai gia đình!
-                </p>
-              )}
-            </div>
-          </form>
+                <div className="text-center space-y-2">
+                  <h2 className="font-serif-wedding text-3xl font-semibold text-[#7f1d1d]">
+                    Xác Nhận Tham Dự
+                  </h2>
+                  <GoldDivider />
+                  <p className={`text-xs sm:text-sm ${theme.textMuted}`}>
+                    Cho chúng mình biết bạn sẽ đến chung vui nhé!
+                  </p>
+                </div>
+
+                <div className="space-y-3.5">
+                  <input
+                    required
+                    placeholder="Tên của bạn *"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    className="w-full rounded-2xl border border-[#d4af37]/50 bg-white px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#991b1b] focus:ring-4 focus:ring-[#991b1b]/10 transition"
+                  />
+
+                  {/* Dropdown Tham dự */}
+                  <SoftSelect
+                    value={attending}
+                    onChange={(val) => setAttending(val as 'yes' | 'no' | 'maybe')}
+                    options={[
+                      { value: 'yes', label: 'Mình chắc chắn sẽ tham dự' },
+                      { value: 'maybe', label: 'Mình chưa chắc chắn, sẽ báo lại sau' },
+                      { value: 'no', label: 'Rất tiếc, mình bận không đến được' },
+                    ]}
+                  />
+
+                  {/* Dropdown Chọn sự kiện */}
+                  {wedding.events.length > 0 && (
+                    <SoftSelect
+                      value={eventChoice}
+                      onChange={setEventChoice}
+                      options={wedding.events.map((evt) => ({
+                        value: evt.title,
+                        label: `Tham dự: ${evt.title}`,
+                      }))}
+                    />
+                  )}
+
+                  <textarea
+                    rows={3}
+                    placeholder="Gửi lời chúc đến cô dâu và chú rể..."
+                    value={wish}
+                    onChange={(e) => setWish(e.target.value)}
+                    className="w-full rounded-2xl border border-[#d4af37]/50 bg-white px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#991b1b] focus:ring-4 focus:ring-[#991b1b]/10 transition"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.01] transition disabled:opacity-50`}
+                >
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4 text-[#fde68a]" />
+                  )}
+                  <span>Gửi Xác Nhận</span>
+                </button>
+
+                {submittedOk && (
+                  <p className="text-xs text-emerald-700 font-medium text-center">
+                    Cảm ơn bạn đã xác nhận và gửi lời chúc đến hai gia đình!
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
         </div>
         </Reveal>
       </section>
