@@ -28,7 +28,7 @@ export const FallingEffects: React.FC<{ type: EffectType }> = ({ type }) => {
             fontSize: `${p.size}px`,
           }}
         >
-          {type === 'hearts' ? '💗' : '🌸'}
+          {type === 'hearts' ? '❤️' : '✨'}
         </span>
       ))}
     </div>

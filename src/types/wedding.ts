@@ -32,7 +32,8 @@ export interface EventLocation {
   address: string;
   mapShareUrl: string; // Google Maps link for "Chỉ đường"
   mapEmbedUrl: string; // Google Maps embed iframe src or coordinates
-  directionLabel?: string; // VD: "Đường tới nhà Cô Dâu"
+  directionLabel?: string; // VD: "Nhà Cô Dâu"
+  note?: string; // Ghi chú nhỏ bên dưới thẻ lễ (VD: "17h cùng ngày dùng bữa thân mật")
   lat?: string;
   lng?: string;
 }

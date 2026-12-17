@@ -8,7 +8,6 @@ import {
   Gift,
   Heart,
   Loader2,
-  Map as MapIcon,
   MapPin,
   Navigation,
   Send,
@@ -82,7 +81,6 @@ export const WeddingPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
 
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [openMaps, setOpenMaps] = useState<Record<string, boolean>>({});
   const [giftModalRole, setGiftModalRole] = useState<'groom' | 'bride' | null>(null);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
@@ -218,19 +216,19 @@ export const WeddingPage: React.FC = () => {
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-rose-950/40 via-black/30 to-rose-950/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-[#3b0a0a]/75" />
 
-        <div className="relative z-10 w-full max-w-2xl rounded-[2rem] border border-white/30 bg-white/10 px-6 py-12 sm:px-12 sm:py-16 backdrop-blur-md shadow-2xl">
-          <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-[11px] uppercase tracking-[0.3em] text-white font-medium">
+        <div className="relative z-10 w-full max-w-2xl rounded-[2rem] border border-[#d4af37]/60 bg-black/25 px-6 py-12 sm:px-12 sm:py-16 backdrop-blur-md shadow-2xl">
+          <span className="inline-block rounded-full border border-[#d4af37]/50 bg-[#991b1b]/60 px-4 py-1 text-[11px] uppercase tracking-[0.3em] text-[#fde68a] font-medium">
             Save The Date
           </span>
           <h1 className="font-script text-[42px] sm:text-7xl md:text-8xl leading-tight mt-5 drop-shadow">
             <span className="whitespace-nowrap">{wedding.groom.shortName}</span>{' '}
             <span className="whitespace-nowrap">
-              <span className="text-rose-200">&amp;</span> {wedding.bride.shortName}
+              <span className="text-[#f3d078]">&amp;</span> {wedding.bride.shortName}
             </span>
           </h1>
-          <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/15 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em]">
+          <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-[#d4af37]/60 bg-black/25 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em] text-[#fde68a]">
             <span>{formattedDate}</span>
           </div>
           <p className="mt-5 text-sm text-white/90 max-w-md mx-auto leading-relaxed">
@@ -388,7 +386,7 @@ export const WeddingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — SANG TRỌNG, CÂN ĐỐI + 2 NÚT CHỈ ĐƯỜNG CẠNH NHAU BÊN DƯỚI */}
+      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — KHUNG SANG TRỌNG ĐỎ SON & VÀNG GOLD + 2 NÚT NHÀ CÔ DÂU / NHÀ CHÚ RỂ */}
       {wedding.events.length > 0 && (
         <section className={`py-14 sm:py-20 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
           <div className="max-w-5xl mx-auto space-y-8 sm:space-y-10">
@@ -418,89 +416,66 @@ export const WeddingPage: React.FC = () => {
                     })
                   : evt.dateTime;
 
-                const isMapOpen = Boolean(openMaps[evt.id]);
-
                 return (
                   <div
                     key={evt.id}
-                    className={`rounded-3xl ${theme.bgCard} border ${theme.border} shadow-lg shadow-stone-300/30 overflow-hidden flex flex-col justify-between`}
+                    className="rounded-3xl bg-white border-2 border-[#d4af37]/60 shadow-xl shadow-stone-400/20 overflow-hidden flex flex-col"
                   >
-                    {/* Thanh viền sang trọng trên đầu thẻ */}
-                    <div className={`h-1.5 w-full ${theme.accentBg}`} />
+                    {/* Header Đỏ Son Hoàng Gia & Chữ Vàng Gold */}
+                    <div className="bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d] px-6 py-5 text-center border-b-2 border-[#d4af37]/60 space-y-2">
+                      {timeOnly && (
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/60 bg-black/20 px-4 py-1 text-xs sm:text-sm font-semibold text-[#fde68a]">
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>Lúc {timeOnly}</span>
+                        </div>
+                      )}
+                      <h3 className="font-serif-wedding text-2xl sm:text-3xl font-bold text-white tracking-wide">
+                        {evt.title}
+                      </h3>
+                    </div>
 
-                    <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-5">
-                      <div className="space-y-4 text-center">
-                        {timeOnly && (
-                          <div className={`inline-flex items-center gap-1.5 rounded-full bg-[#f8efe9] border ${theme.border} px-4 py-1 text-xs sm:text-sm font-semibold ${theme.accent}`}>
-                            <Clock className="h-3.5 w-3.5" />
-                            <span>Lúc {timeOnly}</span>
+                    {/* Nội dung cân đối */}
+                    <div className="p-5 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="space-y-3 text-left">
+                        <div className="min-h-[5.25rem] rounded-2xl bg-[#faf6f0] border border-[#d4af37]/40 p-4 flex items-center gap-3.5">
+                          <div className="h-10 w-10 rounded-full bg-white border border-[#d4af37]/50 flex items-center justify-center text-[#991b1b] shadow-xs shrink-0">
+                            <Calendar className="h-4 w-4" />
                           </div>
-                        )}
-                        <h3 className={`font-serif-wedding text-2xl sm:text-3xl font-bold ${theme.accent}`}>
-                          {evt.title}
-                        </h3>
-
-                        <div className="space-y-3 text-left pt-1">
-                          <div className={`min-h-[5.25rem] rounded-2xl bg-[#fcf8f5] border ${theme.border} p-4 flex items-center gap-3.5`}>
-                            <div className={`h-10 w-10 rounded-full bg-white border ${theme.border} flex items-center justify-center ${theme.accent} shadow-xs shrink-0`}>
-                              <Calendar className="h-4 w-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">
-                                Thời gian
-                              </p>
-                              <p className="font-semibold text-sm sm:text-base text-stone-800 capitalize mt-0.5">
-                                {dateOnly}
-                              </p>
-                              {evt.lunarDate && (
-                                <p className="text-xs text-stone-500 mt-0.5">{evt.lunarDate}</p>
-                              )}
-                            </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] uppercase tracking-wider text-[#991b1b]/70 font-semibold">
+                              Thời gian
+                            </p>
+                            <p className="font-semibold text-sm sm:text-base text-stone-800 capitalize mt-0.5">
+                              {dateOnly}
+                            </p>
+                            {evt.lunarDate && (
+                              <p className="text-xs text-stone-500 mt-0.5">{evt.lunarDate}</p>
+                            )}
                           </div>
+                        </div>
 
-                          <div className={`min-h-[5.75rem] rounded-2xl bg-[#fcf8f5] border ${theme.border} p-4 flex items-center gap-3.5`}>
-                            <div className={`h-10 w-10 rounded-full bg-white border ${theme.border} flex items-center justify-center ${theme.accent} shadow-xs shrink-0`}>
-                              <MapPin className="h-4 w-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">
-                                Địa điểm
-                              </p>
-                              <p className="font-semibold text-sm sm:text-base text-stone-800 mt-0.5">
-                                {evt.venueName}
-                              </p>
-                              <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
-                                {evt.address}
-                              </p>
-                            </div>
+                        <div className="min-h-[5.75rem] rounded-2xl bg-[#faf6f0] border border-[#d4af37]/40 p-4 flex items-center gap-3.5">
+                          <div className="h-10 w-10 rounded-full bg-white border border-[#d4af37]/50 flex items-center justify-center text-[#991b1b] shadow-xs shrink-0">
+                            <MapPin className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] uppercase tracking-wider text-[#991b1b]/70 font-semibold">
+                              Địa điểm
+                            </p>
+                            <p className="font-semibold text-sm sm:text-base text-stone-800 mt-0.5">
+                              {evt.venueName}
+                            </p>
+                            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
+                              {evt.address}
+                            </p>
                           </div>
                         </div>
                       </div>
 
-                      {evt.mapEmbedUrl && (
-                        <div className="space-y-3 pt-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenMaps((prev) => ({ ...prev, [evt.id]: !prev[evt.id] }))
-                            }
-                            className={`w-full inline-flex items-center justify-center gap-2 rounded-full border ${theme.border} bg-[#fcf8f5] px-5 py-2.5 text-xs sm:text-sm font-semibold ${theme.accent} hover:bg-[#f3e5dc] transition`}
-                          >
-                            <MapIcon className="h-4 w-4 shrink-0" />
-                            <span>{isMapOpen ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
-                          </button>
-
-                          {isMapOpen && (
-                            <div className={`h-56 w-full rounded-2xl overflow-hidden border ${theme.border} shadow-inner bg-stone-100`}>
-                              <iframe
-                                title={evt.title}
-                                src={evt.mapEmbedUrl}
-                                className="w-full h-full border-0"
-                                loading="lazy"
-                              />
-                            </div>
-                          )}
-                        </div>
+                      {evt.note && (
+                        <p className="text-center text-xs sm:text-sm italic font-medium text-[#991b1b] pt-1 border-t border-dashed border-[#d4af37]/40">
+                          {evt.note}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -508,24 +483,23 @@ export const WeddingPage: React.FC = () => {
               })}
             </div>
 
-            {/* 2 nút chỉ đường đặt cạnh nhau bên dưới phần Lễ Ăn Hỏi & Lễ Thành Hôn */}
+            {/* 2 nút Nhà Cô Dâu & Nhà Chú Rể đặt cạnh nhau bên dưới */}
             {wedding.events.some((e) => e.mapShareUrl) && (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl mx-auto pt-1">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-lg mx-auto pt-1">
                 {wedding.events.map((evt, idx) => {
                   if (!evt.mapShareUrl) return null;
                   const directionText =
-                    evt.directionLabel ||
-                    (idx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
+                    evt.directionLabel || (idx === 0 ? 'Nhà Cô Dâu' : 'Nhà Chú Rể');
                   return (
                     <a
                       key={`dir-${evt.id}`}
                       href={evt.mapShareUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#e5c98b]/40 px-3 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition text-center`}
+                      className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition`}
                     >
-                      <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                      <span className="truncate">{directionText}</span>
+                      <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#fde68a]" />
+                      <span>{directionText}</span>
                     </a>
                   );
                 })}
