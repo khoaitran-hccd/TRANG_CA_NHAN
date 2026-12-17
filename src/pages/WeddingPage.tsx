@@ -12,7 +12,6 @@ import {
   MapPin,
   Navigation,
   Send,
-  Settings,
   X,
 } from 'lucide-react';
 import { FallingEffects } from '../components/wedding/FallingEffects';
@@ -180,15 +179,6 @@ export const WeddingPage: React.FC = () => {
         url={wedding.music.url}
         autoPlayOnInteract={wedding.music.autoPlayOnInteract}
       />
-
-      {/* Nút nhanh vào Admin */}
-      <Link
-        to="/admin"
-        title="Trang quản lý"
-        className="fixed top-4 right-4 z-40 rounded-full bg-white/80 backdrop-blur border border-stone-200 p-2.5 text-stone-600 shadow hover:bg-white hover:text-rose-700 transition"
-      >
-        <Settings className="h-4 w-4" />
-      </Link>
 
       {/* HERO BANNER */}
       <section className="relative min-h-[92vh] flex items-center justify-center text-center text-white">
@@ -617,14 +607,9 @@ export const WeddingPage: React.FC = () => {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-8 text-center text-xs text-stone-500 space-y-2">
+      <footer className="py-8 text-center text-xs text-stone-500">
         <p className="font-script text-2xl text-stone-700">
           Thank You! — {wedding.groom.shortName} &amp; {wedding.bride.shortName}
-        </p>
-        <p>
-          <Link to="/admin" className="underline hover:text-stone-800">
-            Quản lý thiệp cưới
-          </Link>
         </p>
       </footer>
 
