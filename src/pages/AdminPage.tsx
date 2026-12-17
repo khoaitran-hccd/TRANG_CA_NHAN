@@ -37,6 +37,14 @@ import { GuestInvite, GuestVisit, RelationshipType, RsvpEntry } from '../types/w
 
 type AdminTab = 'guests' | 'analytics' | 'rsvps';
 
+function formatError(err: unknown, fallback: string): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === 'object' && 'message' in err) {
+    return String((err as { message: unknown }).message);
+  }
+  return fallback;
+}
+
 export const AdminPage: React.FC = () => {
   const [authChecked, setAuthChecked] = useState(!isSupabaseConfigured);
   const [authenticated, setAuthenticated] = useState(!isSupabaseConfigured);
@@ -88,8 +96,7 @@ export const AdminPage: React.FC = () => {
       setVisits(v);
       setRsvps(r);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Không tải được dữ liệu từ Supabase';
-      setErrorMsg(msg);
+      setErrorMsg(formatError(err, 'Không tải được dữ liệu từ Supabase'));
     } finally {
       setLoading(false);
     }
@@ -151,10 +158,10 @@ export const AdminPage: React.FC = () => {
       resetForm();
       showToast(editingId ? 'Đã cập nhật link mời!' : 'Đã tạo link mời mới!');
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Lỗi khi lưu khách mời (kiểm tra lại bảng Supabase hoặc trùng đuôi link)';
+      const msg = formatError(
+        err,
+        'Lỗi khi lưu khách mời (kiểm tra lại bảng Supabase hoặc trùng đuôi link)'
+      );
       setErrorMsg(msg);
       showToast(msg, 'err');
     } finally {

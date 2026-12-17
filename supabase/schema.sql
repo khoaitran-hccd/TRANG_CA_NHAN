@@ -35,10 +35,23 @@ create table if not exists public.rsvps (
   created_at timestamptz not null default now()
 );
 
+-- Nếu bảng rsvps đã tạo từ bản cũ trước đó, gỡ khóa ngoại cũ (nếu có), bổ sung guest_slug và đổi kiểu wedding_id
+alter table public.rsvps drop constraint if exists rsvps_wedding_id_fkey;
+alter table public.rsvps add column if not exists guest_slug text default '';
+alter table public.rsvps alter column wedding_id type text using wedding_id::text;
+
 -- 4. Bật Row Level Security (RLS)
 alter table public.guests enable row level security;
 alter table public.guest_visits enable row level security;
 alter table public.rsvps enable row level security;
+
+drop policy if exists "Public can view guests" on public.guests;
+drop policy if exists "Authenticated manage guests" on public.guests;
+drop policy if exists "Public can log visits" on public.guest_visits;
+drop policy if exists "Authenticated view visits" on public.guest_visits;
+drop policy if exists "Authenticated delete visits" on public.guest_visits;
+drop policy if exists "Public can insert rsvps" on public.rsvps;
+drop policy if exists "Authenticated manage rsvps" on public.rsvps;
 
 -- Khách có thể đọc thông tin lời mời cá nhân hóa khi mở link
 create policy "Public can view guests"
