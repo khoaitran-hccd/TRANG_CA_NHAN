@@ -435,7 +435,7 @@ export const AdminPage: React.FC = () => {
                           <p className="text-xs text-stone-500 mt-1">
                             Tiêu đề chia sẻ Zalo/Messenger:{' '}
                             <strong className="text-stone-700">
-                              Thiệp Mời Cưới — Gửi {selectedGuest.name}
+                              Mời {selectedGuest.name} đến chung vui
                             </strong>
                           </p>
                         </div>

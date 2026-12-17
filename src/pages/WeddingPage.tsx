@@ -129,7 +129,9 @@ export const WeddingPage: React.FC = () => {
           }
         } else {
           setWedding(data);
-          document.title = `Thiệp Cưới ${data.groom.shortName} & ${data.bride.shortName}`;
+          document.title = guestData?.name
+            ? `Mời ${guestData.name} đến chung vui`
+            : `Thiệp Cưới ${data.groom.shortName} & ${data.bride.shortName}`;
           if (data.events[0]) setEventChoice(data.events[0].title);
         }
       } catch {
