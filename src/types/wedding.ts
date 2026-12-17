@@ -47,6 +47,7 @@ export interface WeddingData {
   weddingDate: string; // ISO date string for countdown e.g. "2027-02-14T11:00:00"
   invitationGreeting: string;
   invitationMessage: string;
+  thankYouMessage?: string;
   groom: PersonInfo;
   bride: PersonInfo;
   events: EventLocation[];

@@ -123,6 +123,8 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     invitationGreeting: 'Trân trọng kính mời',
     invitationMessage:
       'Sự hiện diện của Quý vị là niềm vinh hạnh lớn lao của gia đình chúng tôi trong ngày trọng đại này.',
+    thankYouMessage:
+      'Chân thành cảm ơn Quý vị, gia đình và bạn bè đã dành thời gian quý báu đến chung vui, gửi lời chúc phúc và đồng hành cùng chúng tôi trong hành trình mới.',
     groom: {
       fullName: 'Nguyễn Hoàng Minh',
       shortName: 'Hoàng Minh',
@@ -154,9 +156,9 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     events: [
       {
         id: 'evt-1',
-        title: 'Lễ Vu Quy (Nhà Gái)',
-        dateTime: '2027-02-14T08:30',
-        lunarDate: 'Nhằm ngày 09 tháng Giêng năm Đinh Mùi',
+        title: 'Lễ Ăn Hỏi',
+        dateTime: '2027-02-13T09:00',
+        lunarDate: 'Nhằm ngày 08 tháng Giêng năm Đinh Mùi',
         venueName: 'Tư Gia Nhà Gái',
         address: '123 Nguyễn Đình Chiểu, Phường 6, Quận 3, TP. HCM',
         mapShareUrl: 'https://maps.google.com/?q=10.7769,106.6951',
@@ -166,7 +168,7 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
       },
       {
         id: 'evt-2',
-        title: 'Tiệc Cưới Chung Vui',
+        title: 'Lễ Thành Hôn (Ăn Cưới)',
         dateTime: '2027-02-14T11:30',
         lunarDate: 'Nhằm ngày 09 tháng Giêng năm Đinh Mùi',
         venueName: 'Trung tâm Tiệc cưới White Palace',
@@ -183,18 +185,24 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
         date: 'Tháng 05/2023',
         title: 'Lần đầu gặp gỡ',
         description: 'Một buổi chiều mưa nhẹ ở quán cà phê quen, ánh mắt chạm nhau và câu chuyện bắt đầu.',
+        imageUrl:
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
       },
       {
         id: 'st-2',
         date: 'Tháng 12/2024',
         title: 'Chuyến đi Đà Lạt',
         description: 'Cùng nhau đón bình minh trên đồi thông và nhận ra đây chính là người mình muốn đi cùng suốt đời.',
+        imageUrl:
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80',
       },
       {
         id: 'st-3',
         date: 'Tháng 02/2027',
         title: 'Về chung một nhà',
         description: 'Lời cầu hôn ngọt ngào dưới ánh nến, mở ra chương mới hạnh phúc của hai đứa.',
+        imageUrl:
+          'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80',
       },
     ],
     gallery: [

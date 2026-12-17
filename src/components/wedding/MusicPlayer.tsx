@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Disc3, Volume2, VolumeX } from 'lucide-react';
+import { Disc3, Music2 } from 'lucide-react';
 
 interface MusicPlayerProps {
   enabled: boolean;
@@ -29,9 +29,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
           setPlaying(true);
           cleanup();
         })
-        .catch(() => {
-          // Trình duyệt chặn autoplay, chờ tương tác tiếp theo
-        });
+        .catch(() => {});
     };
 
     const cleanup = () => {
@@ -66,19 +64,18 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
       <button
         type="button"
         onClick={toggle}
+        aria-label={playing ? `Tạm dừng: ${title}` : `Phát nhạc: ${title}`}
         title={playing ? `Đang phát: ${title}` : `Bật nhạc: ${title}`}
-        className="fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full bg-white/90 backdrop-blur border border-stone-200 px-3.5 py-2 shadow-lg hover:bg-white transition"
+        className={`fixed bottom-5 left-5 z-40 h-11 w-11 rounded-full flex items-center justify-center shadow-lg border transition-all duration-300 ${
+          playing
+            ? 'bg-rose-800 text-white border-rose-700 ring-4 ring-rose-800/20'
+            : 'bg-white/95 text-stone-700 border-stone-300 hover:border-rose-700 hover:text-rose-800'
+        }`}
       >
-        <Disc3
-          className={`h-5 w-5 text-rose-700 ${playing ? 'animate-spin-slow' : ''}`}
-        />
-        <span className="hidden sm:inline max-w-[140px] truncate text-xs font-medium text-stone-700">
-          {title || 'Nhạc nền'}
-        </span>
         {playing ? (
-          <Volume2 className="h-4 w-4 text-rose-700" />
+          <Disc3 className="h-5 w-5 animate-spin-slow" />
         ) : (
-          <VolumeX className="h-4 w-4 text-stone-400" />
+          <Music2 className="h-5 w-5" />
         )}
       </button>
     </>
