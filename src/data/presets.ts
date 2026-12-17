@@ -140,17 +140,17 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
       qrUrl: '',
     },
     bride: {
-      fullName: 'Lê Ngọc Lan',
-      shortName: 'Ngọc Lan',
-      fatherName: 'Ông Lê Minh Tuấn',
-      motherName: 'Bà Phạm Thu Hà',
-      familyAddress: 'Quận 3, TP. Hồ Chí Minh',
+      fullName: 'Cô Dâu',
+      shortName: 'Cô Dâu',
+      fatherName: 'Bố Cô Dâu',
+      motherName: 'Mẹ Cô Dâu',
+      familyAddress: 'Nhà Cô Dâu',
       photoUrl:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
       bio: 'Cô gái yêu hoa, thích nấu ăn và tin vào những điều dịu dàng.',
       bankName: 'Techcombank',
       bankAccount: '19031234567890',
-      bankOwner: 'LE NGOC LAN',
+      bankOwner: 'CO DAU',
       qrUrl: '',
     },
     events: [
