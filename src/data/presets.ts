@@ -293,8 +293,8 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     ],
     music: {
       enabled: true,
-      title: MUSIC_PRESETS[0].title,
-      url: MUSIC_PRESETS[0].url,
+      title: 'Nhạc Nền Đám Cưới',
+      url: '/music/wedding.mp3',
       autoPlayOnInteract: true,
     },
     updatedAt: now,
