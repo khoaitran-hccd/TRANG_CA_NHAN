@@ -15,7 +15,9 @@ import {
 import { FallingEffects } from '../components/wedding/FallingEffects';
 import { GoldCorners, GoldDivider } from '../components/wedding/LuxuryOrnaments';
 import { MusicPlayer } from '../components/wedding/MusicPlayer';
+import { Reveal } from '../components/wedding/Reveal';
 import { SoftSelect } from '../components/wedding/SoftSelect';
+import { WeddingCalendar } from '../components/wedding/WeddingCalendar';
 import { createDefaultWedding, THEMES } from '../data/presets';
 import {
   getFirstPublishedWedding,
@@ -207,8 +209,8 @@ export const WeddingPage: React.FC = () => {
         autoPlayOnInteract={wedding.music.autoPlayOnInteract}
       />
 
-      {/* 1. HERO COVER — Mềm mại, tươi sáng */}
-      <section className="relative min-h-[90vh] flex items-center justify-center text-center text-white p-4 sm:p-8">
+      {/* 1. HERO COVER — Full 100dvh không bị hở dải trắng bên dưới */}
+      <section className="relative min-h-[100dvh] flex items-center justify-center text-center text-white p-4 sm:p-8">
         {wedding.heroImageUrl && (
           <img
             src={wedding.heroImageUrl}
@@ -216,13 +218,13 @@ export const WeddingPage: React.FC = () => {
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-[#3b0a0a]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-[#3b0a0a]/80" />
 
-        <div className="relative z-10 w-full max-w-2xl rounded-[2rem] border border-[#d4af37]/60 bg-black/25 px-6 py-12 sm:px-12 sm:py-16 backdrop-blur-md shadow-2xl">
+        <div className="animate-hero-morph relative z-10 w-full max-w-2xl rounded-[2rem] border border-[#d4af37]/60 bg-black/25 px-6 py-12 sm:px-12 sm:py-16 backdrop-blur-md shadow-2xl">
           <GoldCorners />
           <h1 className="font-script text-[48px] sm:text-7xl md:text-8xl leading-tight drop-shadow flex flex-col items-center">
             <span className="whitespace-nowrap">{wedding.groom.shortName}</span>
-            <Heart className="h-7 w-7 sm:h-10 sm:w-10 text-[#f3d078] fill-[#f3d078] my-2 sm:my-3" />
+            <Heart className="h-7 w-7 sm:h-10 sm:w-10 text-[#f3d078] fill-[#f3d078] my-2 sm:my-3 animate-heartbeat" />
             <span className="whitespace-nowrap">{wedding.bride.shortName}</span>
           </h1>
           <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-[#d4af37]/60 bg-black/25 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em] text-[#fde68a]">
@@ -247,29 +249,28 @@ export const WeddingPage: React.FC = () => {
       <section id="invitation" className="py-14 sm:py-20 px-3 sm:px-4">
         <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
           {/* Lời mời */}
-          <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
-            <span className="inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/60 shadow-xs">
-              Thư Mời Cưới
-            </span>
-            <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-[#7f1d1d]">
-              {wedding.invitationGreeting}
-            </h2>
-            <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
-              {wedding.invitationMessage}
-            </p>
-          </div>
+          <Reveal variant="morph">
+            <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
+              <span className="inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/60 shadow-xs">
+                Thư Mời Cưới
+              </span>
+              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-[#7f1d1d]">
+                {wedding.invitationGreeting}
+              </h2>
+              <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
+                {wedding.invitationMessage}
+              </p>
+            </div>
+          </Reveal>
 
           {/* Bố cục song hành: Trên mobile ảnh ở trên, 2 nhà nằm 2 bên dưới; Trên desktop Nhà Trai - Ảnh - Nhà Gái */}
           <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-center">
-            {/* Nhà Trai (Trái) */}
-            <div className="col-span-1 md:col-span-4 order-2 md:order-1 h-full">
+            {/* Nhà Trai (Trái) — Bỏ nhãn Nhà Trai */}
+            <Reveal variant="slide-left" delayMs={100} className="col-span-1 md:col-span-4 order-2 md:order-1 h-full">
               <div className="h-full rounded-2xl sm:rounded-3xl bg-white border-2 border-[#d4af37]/60 overflow-hidden shadow-lg shadow-stone-300/30 flex flex-col justify-between">
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d]" />
                 <div className="p-3.5 sm:p-6 text-center flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                  <div className="space-y-2.5 sm:space-y-3">
-                    <span className="inline-block rounded-full bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold">
-                      Nhà Trai
-                    </span>
+                  <div className="space-y-2.5 sm:space-y-3 pt-1">
                     {wedding.groom.photoUrl && (
                       <img
                         src={wedding.groom.photoUrl}
@@ -296,10 +297,10 @@ export const WeddingPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
             {/* Ảnh cặp đôi tỉ lệ dài */}
-            <div className="col-span-2 md:col-span-4 order-1 md:order-2">
+            <Reveal variant="morph" className="col-span-2 md:col-span-4 order-1 md:order-2">
               <div className="max-w-[270px] sm:max-w-[320px] md:max-w-none mx-auto rounded-[1.75rem] sm:rounded-[2rem] p-2 sm:p-2.5 bg-white border-2 border-[#d4af37]/70 shadow-xl shadow-stone-400/25">
                 <div className="aspect-[2/3] overflow-hidden rounded-[1.35rem] sm:rounded-[1.5rem] bg-[#faf6f0]">
                   <img
@@ -314,17 +315,14 @@ export const WeddingPage: React.FC = () => {
                   <span>{wedding.bride.shortName}</span>
                 </p>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Nhà Gái (Phải) */}
-            <div className="col-span-1 md:col-span-4 order-3 h-full">
+            {/* Nhà Gái (Phải) — Bỏ nhãn Nhà Gái */}
+            <Reveal variant="slide-right" delayMs={100} className="col-span-1 md:col-span-4 order-3 h-full">
               <div className="h-full rounded-2xl sm:rounded-3xl bg-white border-2 border-[#d4af37]/60 overflow-hidden shadow-lg shadow-stone-300/30 flex flex-col justify-between">
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d]" />
                 <div className="p-3.5 sm:p-6 text-center flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
-                  <div className="space-y-2.5 sm:space-y-3">
-                    <span className="inline-block rounded-full bg-[#991b1b] text-[#fde68a] border border-[#d4af37]/50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold">
-                      Nhà Gái
-                    </span>
+                  <div className="space-y-2.5 sm:space-y-3 pt-1">
                     {wedding.bride.photoUrl && (
                       <img
                         src={wedding.bride.photoUrl}
@@ -351,14 +349,15 @@ export const WeddingPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* ĐẾM NGƯỢC — Đặt sau thông tin 2 người, trước Lễ Ăn Hỏi & Thành Hôn */}
       <section className="pb-14 sm:pb-16 px-4">
-        <div className="max-w-md mx-auto text-center space-y-3">
+        <Reveal variant="morph">
+          <div className="max-w-md mx-auto text-center space-y-3">
           <p className={`text-xs uppercase tracking-[0.22em] font-semibold ${theme.accent}`}>
             Đếm ngược đến ngày chung đôi • {formattedDate}
           </p>
@@ -383,9 +382,10 @@ export const WeddingPage: React.FC = () => {
             ))}
           </div>
         </div>
+        </Reveal>
       </section>
 
-      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — KHUNG SANG TRỌNG ĐỎ SON & VÀNG GOLD + 2 NÚT NHÀ CÔ DÂU / NHÀ CHÚ RỂ */}
+      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — KHUNG HOA VĂN SANG TRỌNG + BẢNG LỊCH TRÁI TIM + 2 NÚT NHÀ CÔ DÂU / NHÀ CHÚ RỂ */}
       {wedding.events.length > 0 && (
         <section className={`py-14 sm:py-20 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
           <div className="max-w-5xl mx-auto space-y-8 sm:space-y-10">
@@ -400,7 +400,7 @@ export const WeddingPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-              {wedding.events.map((evt) => {
+              {wedding.events.map((evt, idx) => {
                 const dt = evt.dateTime ? new Date(evt.dateTime) : null;
                 const validDt = dt && !Number.isNaN(dt.getTime());
                 const dateOnly = validDt
@@ -413,9 +413,14 @@ export const WeddingPage: React.FC = () => {
                   : evt.dateTime;
 
                 return (
-                  <div
+                  <Reveal
                     key={evt.id}
-                    className="relative rounded-3xl bg-gradient-to-b from-white via-[#fffdf9] to-[#faf4ea] border-2 border-[#d4af37]/70 ring-1 ring-inset ring-[#d4af37]/30 shadow-xl shadow-stone-400/20 overflow-hidden flex flex-col"
+                    variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+                    delayMs={idx * 120}
+                    className="h-full"
+                  >
+                  <div
+                    className="h-full relative rounded-3xl bg-gradient-to-b from-white via-[#fffdf9] to-[#faf4ea] border-2 border-[#d4af37]/70 ring-1 ring-inset ring-[#d4af37]/30 shadow-xl shadow-stone-400/20 overflow-hidden flex flex-col"
                   >
                     <GoldCorners />
 
@@ -472,32 +477,40 @@ export const WeddingPage: React.FC = () => {
                       )}
                     </div>
                   </div>
+                  </Reveal>
                 );
               })}
             </div>
 
             {/* 2 nút Nhà Cô Dâu & Nhà Chú Rể đặt cạnh nhau bên dưới */}
             {wedding.events.some((e) => e.mapShareUrl) && (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-lg mx-auto pt-1">
-                {wedding.events.map((evt, idx) => {
-                  if (!evt.mapShareUrl) return null;
-                  const directionText =
-                    evt.directionLabel || (idx === 0 ? 'Nhà Cô Dâu' : 'Nhà Chú Rể');
-                  return (
-                    <a
-                      key={`dir-${evt.id}`}
-                      href={evt.mapShareUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition`}
-                    >
-                      <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#fde68a]" />
-                      <span>{directionText}</span>
-                    </a>
-                  );
-                })}
-              </div>
+              <Reveal variant="fade-up">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-lg mx-auto pt-1">
+                  {wedding.events.map((evt, idx) => {
+                    if (!evt.mapShareUrl) return null;
+                    const directionText =
+                      evt.directionLabel || (idx === 0 ? 'Nhà Cô Dâu' : 'Nhà Chú Rể');
+                    return (
+                      <a
+                        key={`dir-${evt.id}`}
+                        href={evt.mapShareUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#d4af37]/60 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition`}
+                      >
+                        <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#fde68a]" />
+                        <span>{directionText}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </Reveal>
             )}
+
+            {/* Bảng lịch đánh dấu khung trái tim vào 2 ngày Lễ Ăn Hỏi & Lễ Thành Hôn */}
+            <Reveal variant="morph" delayMs={100}>
+              <WeddingCalendar weddingDate={wedding.weddingDate} events={wedding.events} />
+            </Reveal>
           </div>
         </section>
       )}
@@ -521,8 +534,12 @@ export const WeddingPage: React.FC = () => {
                   item.imageUrl || wedding.gallery[idx % Math.max(wedding.gallery.length, 1)];
                 const reverse = idx % 2 === 1;
                 return (
-                  <div
+                  <Reveal
                     key={item.id}
+                    variant={reverse ? 'slide-right' : 'slide-left'}
+                    delayMs={idx * 90}
+                  >
+                  <div
                     className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-3xl bg-white border-2 border-[#d4af37]/60 p-4 sm:p-6 shadow-lg shadow-stone-300/25"
                   >
                     {photo && (
@@ -555,6 +572,7 @@ export const WeddingPage: React.FC = () => {
                       </p>
                     </div>
                   </div>
+                  </Reveal>
                 );
               })}
             </div>
@@ -568,6 +586,7 @@ export const WeddingPage: React.FC = () => {
         wedding.groom.qrUrl ||
         wedding.bride.qrUrl) && (
         <section className={`py-16 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
+          <Reveal variant="morph">
           <div className="max-w-2xl mx-auto">
             <div className="relative rounded-3xl bg-gradient-to-b from-white via-[#fffdf9] to-[#faf4ea] border-2 border-[#d4af37]/70 ring-1 ring-inset ring-[#d4af37]/30 overflow-hidden text-center shadow-xl shadow-stone-300/30">
               <GoldCorners />
@@ -607,11 +626,13 @@ export const WeddingPage: React.FC = () => {
               </div>
             </div>
           </div>
+          </Reveal>
         </section>
       )}
 
       {/* 6. XÁC NHẬN THAM DỰ (Bỏ SĐT, bỏ Số lượng, bỏ Sổ lưu bút, dropdown mềm đẹp) */}
       <section className="py-16 px-4">
+        <Reveal variant="morph">
         <div className="max-w-xl mx-auto">
           <form
             onSubmit={handleRsvpSubmit}
@@ -691,10 +712,12 @@ export const WeddingPage: React.FC = () => {
             </div>
           </form>
         </div>
+        </Reveal>
       </section>
 
       {/* 7. LỜI CẢM ƠN & CHỮ KÝ KẾT THÚC */}
       <footer className={`py-16 px-4 ${theme.bgAccentSoft} border-t ${theme.border}`}>
+        <Reveal variant="fade-up">
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {closingPhoto && (
             <div className="md:col-span-5">
@@ -732,6 +755,7 @@ export const WeddingPage: React.FC = () => {
             </p>
           </div>
         </div>
+        </Reveal>
       </footer>
 
       {/* GIFT QR MODAL */}
