@@ -1,4 +1,11 @@
-export type ThemeId = 'rose-gold' | 'sage-botanical' | 'minimalist-ivory' | 'traditional-ruby';
+export type ThemeId =
+  | 'luxury-burgundy'
+  | 'emerald-gold'
+  | 'royal-navy'
+  | 'rose-gold'
+  | 'sage-botanical'
+  | 'minimalist-ivory'
+  | 'traditional-ruby';
 
 export type EffectType = 'petals' | 'hearts' | 'none';
 

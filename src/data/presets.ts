@@ -16,6 +16,48 @@ export interface ThemeConfig {
 }
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
+  'luxury-burgundy': {
+    id: 'luxury-burgundy',
+    name: 'Đỏ Rượu Vang & Vàng Đồng',
+    description: 'Sang trọng, đậm đà, quý phái',
+    bgPage: 'bg-[#fcf8f5]',
+    bgCard: 'bg-white',
+    bgAccentSoft: 'bg-[#f8efe9]',
+    textPrimary: 'text-stone-800',
+    textMuted: 'text-stone-600',
+    accent: 'text-[#7c1d2e]',
+    accentBg: 'bg-gradient-to-r from-[#7c1d2e] to-[#9b2439]',
+    accentHover: 'hover:from-[#641524] hover:to-[#821c2f]',
+    border: 'border-[#e6cfc2]',
+  },
+  'emerald-gold': {
+    id: 'emerald-gold',
+    name: 'Xanh Lục Bảo & Vàng Champagne',
+    description: 'Quý phái, hiện đại, nổi bật',
+    bgPage: 'bg-[#f5f8f6]',
+    bgCard: 'bg-white',
+    bgAccentSoft: 'bg-[#eaf1ed]',
+    textPrimary: 'text-stone-800',
+    textMuted: 'text-stone-600',
+    accent: 'text-[#14533c]',
+    accentBg: 'bg-gradient-to-r from-[#14533c] to-[#1e6b4f]',
+    accentHover: 'hover:from-[#0e3f2d] hover:to-[#16543d]',
+    border: 'border-[#c8dcd2]',
+  },
+  'royal-navy': {
+    id: 'royal-navy',
+    name: 'Xanh Navy Hoàng Gia & Vàng Đồng',
+    description: 'Lịch lãm, sâu lắng, đẳng cấp',
+    bgPage: 'bg-[#f5f7fa]',
+    bgCard: 'bg-white',
+    bgAccentSoft: 'bg-[#eaeff5]',
+    textPrimary: 'text-slate-800',
+    textMuted: 'text-slate-600',
+    accent: 'text-[#1e3a5f]',
+    accentBg: 'bg-gradient-to-r from-[#1e3a5f] to-[#2b4f7e]',
+    accentHover: 'hover:from-[#162c49] hover:to-[#213e65]',
+    border: 'border-[#cbd6e4]',
+  },
   'rose-gold': {
     id: 'rose-gold',
     name: 'Hồng Đào & Vàng Champage',
@@ -113,9 +155,9 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
   const now = new Date().toISOString();
   return {
     id,
-    slug: 'minh-lan',
+    slug: 'hung-lan',
     isPublished: true,
-    theme: 'rose-gold',
+    theme: 'luxury-burgundy',
     effect: 'petals',
     heroImageUrl:
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80',

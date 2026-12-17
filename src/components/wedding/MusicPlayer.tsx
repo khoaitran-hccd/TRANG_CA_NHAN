@@ -68,8 +68,8 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         title={playing ? `Đang phát: ${title}` : `Bật nhạc: ${title}`}
         className={`fixed bottom-5 left-5 z-40 h-12 w-12 rounded-full flex items-center justify-center shadow-lg border transition-all duration-300 ${
           playing
-            ? 'bg-gradient-to-tr from-rose-500 to-pink-500 text-white border-rose-400 ring-4 ring-rose-300/40'
-            : 'bg-white/95 text-rose-500 border-rose-200 hover:border-rose-400 hover:scale-105'
+            ? 'bg-gradient-to-tr from-[#7c1d2e] to-[#9b2439] text-white border-[#c59b27]/60 ring-4 ring-[#7c1d2e]/25'
+            : 'bg-white/95 text-[#7c1d2e] border-[#d9b99b] hover:border-[#7c1d2e] hover:scale-105'
         }`}
       >
         {playing ? (

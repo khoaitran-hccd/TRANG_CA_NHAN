@@ -189,7 +189,7 @@ export const WeddingPage: React.FC = () => {
     );
   }
 
-  const theme = THEMES[wedding.theme] || THEMES['rose-gold'];
+  const theme = THEMES[wedding.theme] || THEMES['luxury-burgundy'];
   const formattedDate = new Date(wedding.weddingDate).toLocaleDateString('vi-VN', {
     day: '2-digit',
     month: '2-digit',
@@ -239,7 +239,7 @@ export const WeddingPage: React.FC = () => {
           <div className="mt-8">
             <a
               href="#invitation"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-rose-950/30 hover:scale-[1.03] transition"
+              className={`inline-flex items-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#e5c98b]/50 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/30 hover:scale-[1.03] transition`}
             >
               <Heart className="h-4 w-4 fill-white" />
               <span>Mở Thiệp Mời</span>
@@ -253,7 +253,7 @@ export const WeddingPage: React.FC = () => {
         <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
           {/* Lời mời */}
           <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
-            <span className={`inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-rose-100/80 ${theme.accent}`}>
+            <span className={`inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-[#f3e5dc] ${theme.accent}`}>
               Thư Mời Cưới
             </span>
             <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
@@ -272,14 +272,14 @@ export const WeddingPage: React.FC = () => {
                 className={`h-full rounded-2xl sm:rounded-3xl ${theme.bgCard} border ${theme.border} p-3.5 sm:p-7 text-center shadow-sm flex flex-col justify-between space-y-3 sm:space-y-4`}
               >
                 <div className="space-y-2.5 sm:space-y-3">
-                  <span className={`inline-block rounded-full bg-rose-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
+                  <span className={`inline-block rounded-full bg-[#f8efe9] px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
                     Nhà Trai
                   </span>
                   {wedding.groom.photoUrl && (
                     <img
                       src={wedding.groom.photoUrl}
                       alt={wedding.groom.fullName}
-                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
+                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-[#e6cfc2] shadow"
                     />
                   )}
                   <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
@@ -326,14 +326,14 @@ export const WeddingPage: React.FC = () => {
                 className={`h-full rounded-2xl sm:rounded-3xl ${theme.bgCard} border ${theme.border} p-3.5 sm:p-7 text-center shadow-sm flex flex-col justify-between space-y-3 sm:space-y-4`}
               >
                 <div className="space-y-2.5 sm:space-y-3">
-                  <span className={`inline-block rounded-full bg-rose-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
+                  <span className={`inline-block rounded-full bg-[#f8efe9] px-3 py-0.5 sm:px-3.5 sm:py-1 text-[11px] sm:text-xs font-semibold ${theme.accent}`}>
                     Nhà Gái
                   </span>
                   {wedding.bride.photoUrl && (
                     <img
                       src={wedding.bride.photoUrl}
                       alt={wedding.bride.fullName}
-                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
+                      className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-[#e6cfc2] shadow"
                     />
                   )}
                   <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
@@ -388,12 +388,12 @@ export const WeddingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — HIỂN THỊ CẢ HAI CÙNG LÚC */}
+      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — SANG TRỌNG, CÂN ĐỐI + 2 NÚT CHỈ ĐƯỜNG CẠNH NHAU BÊN DƯỚI */}
       {wedding.events.length > 0 && (
-        <section className={`py-14 sm:py-20 px-4 ${theme.bgAccentSoft}`}>
-          <div className="max-w-5xl mx-auto space-y-10">
-            <div className="text-center space-y-2">
-              <span className={`inline-block rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent} shadow-xs`}>
+        <section className={`py-14 sm:py-20 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
+          <div className="max-w-5xl mx-auto space-y-8 sm:space-y-10">
+            <div className="text-center space-y-2.5">
+              <span className={`inline-block rounded-full bg-white border ${theme.border} px-4 py-1 text-xs font-semibold uppercase tracking-[0.22em] ${theme.accent} shadow-xs`}>
                 Lịch Trình Hôn Lễ
               </span>
               <h2 className="font-serif-wedding text-[26px] sm:text-5xl font-semibold text-stone-800 leading-snug">
@@ -402,8 +402,8 @@ export const WeddingPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-              {wedding.events.map((evt, idx) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+              {wedding.events.map((evt) => {
                 const dt = evt.dateTime ? new Date(evt.dateTime) : null;
                 const validDt = dt && !Number.isNaN(dt.getTime());
                 const timeOnly = validDt
@@ -418,96 +418,88 @@ export const WeddingPage: React.FC = () => {
                     })
                   : evt.dateTime;
 
-                const directionText =
-                  evt.directionLabel ||
-                  (idx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
                 const isMapOpen = Boolean(openMaps[evt.id]);
 
                 return (
                   <div
                     key={evt.id}
-                    className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-8 shadow-lg shadow-rose-100/50 flex flex-col justify-between space-y-5`}
+                    className={`rounded-3xl ${theme.bgCard} border ${theme.border} shadow-lg shadow-stone-300/30 overflow-hidden flex flex-col justify-between`}
                   >
-                    <div className="space-y-4 text-center">
-                      {timeOnly && (
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-4 py-1 text-xs sm:text-sm font-semibold text-rose-600">
-                          <Clock className="h-3.5 w-3.5" />
-                          <span>Lúc {timeOnly}</span>
-                        </div>
-                      )}
-                      <h3 className={`font-serif-wedding text-2xl sm:text-3xl font-bold ${theme.accent}`}>
-                        {evt.title}
-                      </h3>
+                    {/* Thanh viền sang trọng trên đầu thẻ */}
+                    <div className={`h-1.5 w-full ${theme.accentBg}`} />
 
-                      <div className="space-y-3 text-left pt-1">
-                        <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 flex items-start gap-3">
-                          <div className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
-                            <Calendar className="h-4 w-4" />
+                    <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-5">
+                      <div className="space-y-4 text-center">
+                        {timeOnly && (
+                          <div className={`inline-flex items-center gap-1.5 rounded-full bg-[#f8efe9] border ${theme.border} px-4 py-1 text-xs sm:text-sm font-semibold ${theme.accent}`}>
+                            <Clock className="h-3.5 w-3.5" />
+                            <span>Lúc {timeOnly}</span>
                           </div>
-                          <div>
-                            <p className="text-[11px] text-stone-400 font-medium">Thời gian</p>
-                            <p className="font-semibold text-sm sm:text-base text-stone-800 capitalize mt-0.5">
-                              {dateOnly}
-                            </p>
-                            {evt.lunarDate && (
-                              <p className="text-xs text-stone-500 mt-0.5">{evt.lunarDate}</p>
-                            )}
-                          </div>
-                        </div>
+                        )}
+                        <h3 className={`font-serif-wedding text-2xl sm:text-3xl font-bold ${theme.accent}`}>
+                          {evt.title}
+                        </h3>
 
-                        <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 flex items-start gap-3">
-                          <div className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
-                            <MapPin className="h-4 w-4" />
+                        <div className="space-y-3 text-left pt-1">
+                          <div className={`min-h-[5.25rem] rounded-2xl bg-[#fcf8f5] border ${theme.border} p-4 flex items-center gap-3.5`}>
+                            <div className={`h-10 w-10 rounded-full bg-white border ${theme.border} flex items-center justify-center ${theme.accent} shadow-xs shrink-0`}>
+                              <Calendar className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">
+                                Thời gian
+                              </p>
+                              <p className="font-semibold text-sm sm:text-base text-stone-800 capitalize mt-0.5">
+                                {dateOnly}
+                              </p>
+                              {evt.lunarDate && (
+                                <p className="text-xs text-stone-500 mt-0.5">{evt.lunarDate}</p>
+                              )}
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-[11px] text-stone-400 font-medium">Địa điểm</p>
-                            <p className="font-semibold text-sm sm:text-base text-stone-800 mt-0.5">
-                              {evt.venueName}
-                            </p>
-                            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
-                              {evt.address}
-                            </p>
+
+                          <div className={`min-h-[5.75rem] rounded-2xl bg-[#fcf8f5] border ${theme.border} p-4 flex items-center gap-3.5`}>
+                            <div className={`h-10 w-10 rounded-full bg-white border ${theme.border} flex items-center justify-center ${theme.accent} shadow-xs shrink-0`}>
+                              <MapPin className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">
+                                Địa điểm
+                              </p>
+                              <p className="font-semibold text-sm sm:text-base text-stone-800 mt-0.5">
+                                {evt.venueName}
+                              </p>
+                              <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
+                                {evt.address}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="space-y-3 pt-1">
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                        {evt.mapShareUrl && (
-                          <a
-                            href={evt.mapShareUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={`w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
-                          >
-                            <Navigation className="h-4 w-4 shrink-0" />
-                            <span>{directionText}</span>
-                          </a>
-                        )}
-
-                        {evt.mapEmbedUrl && (
+                      {evt.mapEmbedUrl && (
+                        <div className="space-y-3 pt-1">
                           <button
                             type="button"
                             onClick={() =>
                               setOpenMaps((prev) => ({ ...prev, [evt.id]: !prev[evt.id] }))
                             }
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/60 px-5 py-3 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100/70 transition"
+                            className={`w-full inline-flex items-center justify-center gap-2 rounded-full border ${theme.border} bg-[#fcf8f5] px-5 py-2.5 text-xs sm:text-sm font-semibold ${theme.accent} hover:bg-[#f3e5dc] transition`}
                           >
                             <MapIcon className="h-4 w-4 shrink-0" />
                             <span>{isMapOpen ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
                           </button>
-                        )}
-                      </div>
 
-                      {isMapOpen && evt.mapEmbedUrl && (
-                        <div className="h-56 w-full rounded-2xl overflow-hidden border border-rose-100 shadow-inner bg-stone-100">
-                          <iframe
-                            title={evt.title}
-                            src={evt.mapEmbedUrl}
-                            className="w-full h-full border-0"
-                            loading="lazy"
-                          />
+                          {isMapOpen && (
+                            <div className={`h-56 w-full rounded-2xl overflow-hidden border ${theme.border} shadow-inner bg-stone-100`}>
+                              <iframe
+                                title={evt.title}
+                                src={evt.mapEmbedUrl}
+                                className="w-full h-full border-0"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -515,6 +507,30 @@ export const WeddingPage: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* 2 nút chỉ đường đặt cạnh nhau bên dưới phần Lễ Ăn Hỏi & Lễ Thành Hôn */}
+            {wedding.events.some((e) => e.mapShareUrl) && (
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl mx-auto pt-1">
+                {wedding.events.map((evt, idx) => {
+                  if (!evt.mapShareUrl) return null;
+                  const directionText =
+                    evt.directionLabel ||
+                    (idx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
+                  return (
+                    <a
+                      key={`dir-${evt.id}`}
+                      href={evt.mapShareUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} border border-[#e5c98b]/40 px-3 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-stone-400/30 hover:scale-[1.02] transition text-center`}
+                    >
+                      <Navigation className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                      <span className="truncate">{directionText}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -524,7 +540,7 @@ export const WeddingPage: React.FC = () => {
         <section className="py-16 sm:py-20 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12 space-y-2">
-              <span className={`inline-block rounded-full bg-rose-50 px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent}`}>
+              <span className={`inline-block rounded-full bg-[#f8efe9] border ${theme.border} px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent}`}>
                 Khoảnh Khắc &amp; Kỷ Niệm
               </span>
               <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
@@ -561,7 +577,7 @@ export const WeddingPage: React.FC = () => {
                         photo ? 'md:col-span-7' : 'md:col-span-12'
                       } ${reverse ? 'md:order-1' : 'md:order-2'} space-y-2 px-2`}
                     >
-                      <span className={`inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold ${theme.accent}`}>
+                      <span className={`inline-block rounded-full bg-[#f8efe9] px-3 py-1 text-xs font-semibold ${theme.accent}`}>
                         {item.date}
                       </span>
                       <h3 className="font-serif-wedding text-2xl sm:text-3xl font-bold text-stone-800">
@@ -589,7 +605,7 @@ export const WeddingPage: React.FC = () => {
             <div
               className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-8 sm:p-10 text-center shadow-sm space-y-5`}
             >
-              <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-rose-50 text-rose-500 border border-rose-100">
+              <div className={`inline-flex items-center justify-center h-12 w-12 rounded-full bg-[#f8efe9] ${theme.accent} border ${theme.border}`}>
                 <Gift className="h-5 w-5" />
               </div>
               <div className="space-y-2">
@@ -606,7 +622,7 @@ export const WeddingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setGiftModalRole('groom')}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.02] transition`}
                 >
                   <Heart className="h-4 w-4" />
                   <span>Mừng Chú Rể ({wedding.groom.shortName})</span>
@@ -614,7 +630,7 @@ export const WeddingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setGiftModalRole('bride')}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/50 px-7 py-3.5 text-sm font-semibold ${theme.accent} hover:bg-rose-100/60 transition`}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border ${theme.border} bg-[#fcf8f5] px-7 py-3.5 text-sm font-semibold ${theme.accent} hover:bg-[#f3e5dc] transition`}
                 >
                   <Heart className="h-4 w-4" />
                   <span>Mừng Cô Dâu ({wedding.bride.shortName})</span>
@@ -630,10 +646,10 @@ export const WeddingPage: React.FC = () => {
         <div className="max-w-xl mx-auto">
           <form
             onSubmit={handleRsvpSubmit}
-            className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-7 sm:p-9 shadow-lg shadow-rose-100/50 space-y-5`}
+            className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-7 sm:p-9 shadow-lg shadow-stone-300/30 space-y-5`}
           >
             <div className="text-center space-y-1.5">
-              <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
+              <span className={`inline-block rounded-full bg-[#f8efe9] px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
                 RSVP
               </span>
               <h2 className="font-serif-wedding text-3xl font-semibold text-stone-800">
@@ -650,7 +666,7 @@ export const WeddingPage: React.FC = () => {
                 placeholder="Tên của bạn *"
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
-                className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"
+                className="w-full rounded-2xl border border-[#e6cfc2] bg-[#fcf8f5] px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#7c1d2e] focus:bg-white focus:ring-4 focus:ring-[#7c1d2e]/10 transition"
               />
 
               {/* Dropdown Tham dự (Tùy chỉnh hoàn toàn, không dùng select mặc định) */}
@@ -681,14 +697,14 @@ export const WeddingPage: React.FC = () => {
                 placeholder="Gửi lời chúc đến cô dâu & chú rể..."
                 value={wish}
                 onChange={(e) => setWish(e.target.value)}
-                className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"
+                className="w-full rounded-2xl border border-[#e6cfc2] bg-[#fcf8f5] px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#7c1d2e] focus:bg-white focus:ring-4 focus:ring-[#7c1d2e]/10 transition"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.01] transition disabled:opacity-50`}
+              className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-stone-300/60 hover:scale-[1.01] transition disabled:opacity-50`}
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
