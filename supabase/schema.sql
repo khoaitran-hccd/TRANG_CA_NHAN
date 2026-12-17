@@ -92,3 +92,12 @@ create policy "Authenticated manage rsvps"
   to authenticated
   using (true)
   with check (true);
+
+-- 5. Cấp quyền GRANT mức bảng cho role anon & authenticated (tránh lỗi permission denied)
+grant usage on schema public to anon, authenticated;
+grant select on public.guests to anon, authenticated;
+grant insert, update, delete on public.guests to authenticated;
+grant insert on public.guest_visits to anon, authenticated;
+grant select, delete on public.guest_visits to authenticated;
+grant insert on public.rsvps to anon, authenticated;
+grant select, update, delete on public.rsvps to authenticated;
