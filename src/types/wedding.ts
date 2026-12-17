@@ -25,6 +25,7 @@ export interface EventLocation {
   address: string;
   mapShareUrl: string; // Google Maps link for "Chỉ đường"
   mapEmbedUrl: string; // Google Maps embed iframe src or coordinates
+  directionLabel?: string; // VD: "Đường tới nhà Cô Dâu"
   lat?: string;
   lng?: string;
 }

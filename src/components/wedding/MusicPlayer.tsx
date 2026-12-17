@@ -66,10 +66,10 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         onClick={toggle}
         aria-label={playing ? `Tạm dừng: ${title}` : `Phát nhạc: ${title}`}
         title={playing ? `Đang phát: ${title}` : `Bật nhạc: ${title}`}
-        className={`fixed bottom-5 left-5 z-40 h-11 w-11 rounded-full flex items-center justify-center shadow-lg border transition-all duration-300 ${
+        className={`fixed bottom-5 left-5 z-40 h-12 w-12 rounded-full flex items-center justify-center shadow-lg border transition-all duration-300 ${
           playing
-            ? 'bg-rose-800 text-white border-rose-700 ring-4 ring-rose-800/20'
-            : 'bg-white/95 text-stone-700 border-stone-300 hover:border-rose-700 hover:text-rose-800'
+            ? 'bg-gradient-to-tr from-rose-500 to-pink-500 text-white border-rose-400 ring-4 ring-rose-300/40'
+            : 'bg-white/95 text-rose-500 border-rose-200 hover:border-rose-400 hover:scale-105'
         }`}
       >
         {playing ? (

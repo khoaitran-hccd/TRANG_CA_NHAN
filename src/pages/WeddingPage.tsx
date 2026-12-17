@@ -3,11 +3,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Check,
+  ChevronDown,
   Clock,
   Copy,
   Gift,
   Heart,
   Loader2,
+  Map as MapIcon,
   MapPin,
   Navigation,
   Send,
@@ -19,10 +21,9 @@ import { createDefaultWedding, THEMES } from '../data/presets';
 import {
   getFirstPublishedWedding,
   getWeddingBySlug,
-  listRsvps,
   submitRsvp,
 } from '../lib/storage';
-import { RsvpEntry, WeddingData } from '../types/wedding';
+import { WeddingData } from '../types/wedding';
 
 const BANK_CODE_MAP: Record<string, string> = {
   vietcombank: 'VCB',
@@ -81,14 +82,13 @@ export const WeddingPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
 
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [activeEventIdx, setActiveEventIdx] = useState(0);
+  const [showMap, setShowMap] = useState(false);
   const [giftModalRole, setGiftModalRole] = useState<'groom' | 'bride' | null>(null);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
-  const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
   const [guestName, setGuestName] = useState('');
-  const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no' | 'maybe'>('yes');
-  const [guestCount, setGuestCount] = useState(1);
   const [eventChoice, setEventChoice] = useState('');
   const [wish, setWish] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -116,9 +116,6 @@ export const WeddingPage: React.FC = () => {
           setWedding(data);
           document.title = `Thiệp Cưới ${data.groom.shortName} & ${data.bride.shortName}`;
           if (data.events[0]) setEventChoice(data.events[0].title);
-          listRsvps(data.id)
-            .then((items) => mounted && setRsvps(items))
-            .catch(() => {});
         }
       } catch {
         if (mounted) setNotFound(true);
@@ -147,21 +144,19 @@ export const WeddingPage: React.FC = () => {
     if (!wedding || !guestName.trim()) return;
     setSubmitting(true);
     try {
-      const created = await submitRsvp({
+      await submitRsvp({
         weddingId: wedding.id,
         guestName: guestName.trim(),
-        phone: phone.trim(),
+        phone: '',
         attending,
-        guestCount: attending === 'yes' ? guestCount : 0,
+        guestCount: attending === 'yes' ? 1 : 0,
         eventChoice,
         wish: wish.trim(),
       });
-      setRsvps((prev) => [created, ...prev]);
       setGuestName('');
-      setPhone('');
       setWish('');
       setSubmittedOk(true);
-      setTimeout(() => setSubmittedOk(false), 4000);
+      setTimeout(() => setSubmittedOk(false), 4500);
     } finally {
       setSubmitting(false);
     }
@@ -169,15 +164,15 @@ export const WeddingPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <Loader2 className="h-8 w-8 animate-spin text-rose-700" />
+      <div className="min-h-screen flex items-center justify-center bg-[#fff9f7]">
+        <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
       </div>
     );
   }
 
   if (notFound || !wedding) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-stone-50 p-6 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#fff9f7] p-6 text-center">
         <Heart className="h-12 w-12 text-rose-300 mb-3" />
         <h1 className="text-2xl font-serif-wedding font-bold text-stone-800">
           Không tìm thấy thiệp cưới
@@ -187,7 +182,7 @@ export const WeddingPage: React.FC = () => {
         </p>
         <Link
           to="/"
-          className="rounded-full bg-rose-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-rose-900"
+          className="rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-6 py-2.5 text-sm font-medium text-white shadow-md shadow-rose-200 hover:opacity-95"
         >
           Về trang chủ
         </Link>
@@ -205,6 +200,8 @@ export const WeddingPage: React.FC = () => {
   const closingPhoto =
     wedding.gallery[wedding.gallery.length - 1] || wedding.gallery[1] || wedding.heroImageUrl;
 
+  const activeEvent = wedding.events[activeEventIdx] || wedding.events[0];
+
   return (
     <div className={`min-h-screen ${theme.bgPage} ${theme.textPrimary} relative overflow-x-hidden`}>
       <FallingEffects type={wedding.effect} />
@@ -215,8 +212,8 @@ export const WeddingPage: React.FC = () => {
         autoPlayOnInteract={wedding.music.autoPlayOnInteract}
       />
 
-      {/* 1. HERO COVER — Sắc sảo, khung viền editorial */}
-      <section className="relative min-h-[92vh] flex items-center justify-center text-center text-white p-4 sm:p-8">
+      {/* 1. HERO COVER — Mềm mại, tươi sáng */}
+      <section className="relative min-h-[90vh] flex items-center justify-center text-center text-white p-4 sm:p-8">
         {wedding.heroImageUrl && (
           <img
             src={wedding.heroImageUrl}
@@ -224,177 +221,213 @@ export const WeddingPage: React.FC = () => {
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-rose-950/40 via-black/30 to-rose-950/65" />
 
-        <div className="relative z-10 w-full max-w-3xl border border-white/30 px-6 py-14 sm:px-12 sm:py-16 backdrop-blur-[2px]">
-          <p className="uppercase tracking-[0.42em] text-[11px] sm:text-xs text-white/85 font-medium">
+        <div className="relative z-10 w-full max-w-2xl rounded-[2rem] border border-white/30 bg-white/10 px-6 py-12 sm:px-12 sm:py-16 backdrop-blur-md shadow-2xl">
+          <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-[11px] uppercase tracking-[0.3em] text-white font-medium">
             Save The Date
-          </p>
-          <h1 className="font-script text-5xl sm:text-7xl md:text-8xl leading-tight mt-4 drop-shadow">
+          </span>
+          <h1 className="font-script text-5xl sm:text-7xl md:text-8xl leading-tight mt-5 drop-shadow">
             {wedding.groom.shortName} <span className="text-rose-200">&amp;</span>{' '}
             {wedding.bride.shortName}
           </h1>
-          <div className="mt-6 inline-flex items-center gap-4 border-y border-white/45 py-2 px-7 text-xs sm:text-sm uppercase tracking-[0.28em]">
+          <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/15 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em]">
             <span>{formattedDate}</span>
           </div>
-          <p className="mt-6 text-xs sm:text-sm text-white/85 max-w-md mx-auto leading-relaxed font-light">
+          <p className="mt-5 text-sm text-white/90 max-w-md mx-auto leading-relaxed">
             Trân trọng kính mời Quý vị đến chung vui trong ngày hạnh phúc của hai chúng tôi
           </p>
           <div className="mt-8">
             <a
               href="#invitation"
-              className="inline-flex items-center gap-2 border border-white bg-white/95 px-7 py-3 text-xs uppercase tracking-[0.2em] font-semibold text-stone-900 hover:bg-white transition"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-rose-950/30 hover:scale-[1.03] transition"
             >
-              <span>Xem Thiệp Mời</span>
+              <Heart className="h-4 w-4 fill-white" />
+              <span>Mở Thiệp Mời</span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* 2. LỜI MỜI & ĐẾM NGƯỢC — Lồng ghép ảnh cặp đôi song hành */}
+      {/* 2. LỜI MỜI: CHÚ RỂ & CÔ DÂU HAI BÊN + ẢNH TỈ LỆ DÀI Ở GIỮA */}
       <section id="invitation" className="py-16 sm:py-20 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="md:col-span-5">
-            <div className={`relative p-2.5 border ${theme.border} ${theme.bgCard} shadow-md`}>
-              <div className="aspect-[4/5] overflow-hidden bg-stone-200">
-                <img
-                  src={invitePhoto}
-                  alt="Ảnh cặp đôi"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <p className={`pt-2.5 pb-1 text-center font-script text-2xl ${theme.accent}`}>
-                {wedding.groom.shortName} &amp; {wedding.bride.shortName}
-              </p>
-            </div>
-          </div>
-
-          <div className="md:col-span-7 space-y-6 text-center md:text-left">
-            <div className="space-y-3">
-              <p className={`text-xs uppercase tracking-[0.35em] font-semibold ${theme.accent}`}>
-                Thư Mời Cưới
-              </p>
-              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold leading-tight">
-                {wedding.invitationGreeting}
-              </h2>
-              <div className={`h-px w-16 ${theme.accentBg} mx-auto md:mx-0`} />
-              <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
-                {wedding.invitationMessage}
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <p className={`text-[11px] uppercase tracking-[0.25em] ${theme.textMuted} mb-3`}>
-                Đếm ngược đến ngày trọng đại • {formattedDate}
-              </p>
-              <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto md:mx-0">
-                {[
-                  { label: 'Ngày', val: countdown.days },
-                  { label: 'Giờ', val: countdown.hours },
-                  { label: 'Phút', val: countdown.minutes },
-                  { label: 'Giây', val: countdown.seconds },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className={`${theme.bgCard} border ${theme.border} py-3.5 text-center shadow-xs`}
-                  >
-                    <div
-                      className={`text-2xl sm:text-3xl font-bold font-serif-wedding ${theme.accent}`}
-                    >
-                      {String(item.val).padStart(2, '0')}
-                    </div>
-                    <div className={`text-[11px] uppercase tracking-wider mt-0.5 ${theme.textMuted}`}>
-                      {item.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. SONG HÀNH: CHÚ RỂ & CÔ DÂU + GIA ĐÌNH HAI BÊN */}
-      <section className={`py-16 sm:py-20 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12 space-y-2">
-            <p className={`text-xs uppercase tracking-[0.35em] font-semibold ${theme.accent}`}>
-              Song Hành Trăm Năm
-            </p>
-            <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold">
-              Chú Rể &amp; Cô Dâu
+        <div className="max-w-6xl mx-auto space-y-12">
+          {/* Lời mời & Đếm ngược */}
+          <div className="text-center max-w-2xl mx-auto space-y-4">
+            <span className={`inline-block rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest bg-rose-100/80 ${theme.accent}`}>
+              Thư Mời Cưới
+            </span>
+            <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
+              {wedding.invitationGreeting}
             </h2>
+            <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
+              {wedding.invitationMessage}
+            </p>
+
+            {/* Countdown */}
+            <div className="pt-4 grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+              {[
+                { label: 'Ngày', val: countdown.days },
+                { label: 'Giờ', val: countdown.hours },
+                { label: 'Phút', val: countdown.minutes },
+                { label: 'Giây', val: countdown.seconds },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className={`rounded-2xl ${theme.bgCard} border ${theme.border} py-3.5 text-center shadow-sm`}
+                >
+                  <div className={`text-2xl sm:text-3xl font-bold font-serif-wedding ${theme.accent}`}>
+                    {String(item.val).padStart(2, '0')}
+                  </div>
+                  <div className={`text-[11px] font-medium mt-0.5 ${theme.textMuted}`}>
+                    {item.label}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-stretch">
-            {/* Biểu tượng "&" kết nối song hành ở giữa trên desktop */}
-            <div
-              className={`hidden md:flex absolute left-1/2 top-44 -translate-x-1/2 z-10 h-14 w-14 rounded-full ${theme.bgCard} border ${theme.border} items-center justify-center shadow-md font-serif-wedding italic text-2xl ${theme.accent}`}
-            >
-              &amp;
-            </div>
-
-            {[
-              { role: 'Chú Rể • Nhà Trai', person: wedding.groom },
-              { role: 'Cô Dâu • Nhà Gái', person: wedding.bride },
-            ].map(({ role, person }) => (
+          {/* Bố cục 2 bên Nhà Trai / Nhà Gái + Ảnh tỉ lệ dài ở giữa */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Nhà Trai (Trái) */}
+            <div className="md:col-span-4 order-2 md:order-1">
               <div
-                key={role}
-                className={`${theme.bgCard} border ${theme.border} p-6 sm:p-8 flex flex-col justify-between shadow-sm`}
+                className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-7 text-center shadow-sm space-y-4`}
               >
-                <div className="space-y-4 text-center">
-                  {person.photoUrl && (
-                    <div className="aspect-[4/4] max-w-[260px] mx-auto overflow-hidden border border-stone-200 bg-stone-100">
-                      <img
-                        src={person.photoUrl}
-                        alt={person.fullName}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  )}
-                  <div>
-                    <span className={`text-[11px] uppercase tracking-[0.28em] font-semibold ${theme.accent}`}>
-                      {role}
-                    </span>
-                    <h3 className="font-script text-4xl sm:text-5xl mt-1.5">{person.fullName}</h3>
-                  </div>
-                  {person.bio && (
-                    <p className={`text-sm italic leading-relaxed ${theme.textMuted}`}>
-                      “{person.bio}”
-                    </p>
-                  )}
+                <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
+                  Nhà Trai
+                </span>
+                {wedding.groom.photoUrl && (
+                  <img
+                    src={wedding.groom.photoUrl}
+                    alt={wedding.groom.fullName}
+                    className="h-28 w-28 rounded-full object-cover mx-auto border-4 border-rose-100 shadow"
+                  />
+                )}
+                <div>
+                  <p className="text-xs text-stone-400">Chú Rể</p>
+                  <h3 className="font-script text-4xl text-stone-800 mt-0.5">
+                    {wedding.groom.fullName}
+                  </h3>
                 </div>
-
-                <div className={`mt-6 pt-5 border-t ${theme.border} text-center text-xs sm:text-sm space-y-1.5`}>
+                {wedding.groom.bio && (
+                  <p className={`text-xs italic leading-relaxed ${theme.textMuted}`}>
+                    “{wedding.groom.bio}”
+                  </p>
+                )}
+                <div className={`pt-4 border-t ${theme.border} text-xs sm:text-sm space-y-1`}>
                   <p>
-                    Con ông: <strong className="font-semibold">{person.fatherName}</strong>
+                    Con ông: <strong className="font-semibold text-stone-800">{wedding.groom.fatherName}</strong>
                   </p>
                   <p>
-                    Con bà: <strong className="font-semibold">{person.motherName}</strong>
+                    Con bà: <strong className="font-semibold text-stone-800">{wedding.groom.motherName}</strong>
                   </p>
-                  <p className={`text-xs ${theme.textMuted} pt-1`}>{person.familyAddress}</p>
+                  <p className={`text-xs ${theme.textMuted} pt-1`}>{wedding.groom.familyAddress}</p>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* Ảnh cặp đôi tỉ lệ dài ở giữa */}
+            <div className="md:col-span-4 order-1 md:order-2">
+              <div
+                className={`rounded-[2rem] p-2.5 ${theme.bgCard} border ${theme.border} shadow-lg shadow-rose-100/60`}
+              >
+                <div className="aspect-[2/3] overflow-hidden rounded-[1.5rem] bg-rose-50">
+                  <img
+                    src={invitePhoto}
+                    alt="Ảnh cặp đôi"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <p className={`py-2.5 text-center font-script text-2xl ${theme.accent}`}>
+                  {wedding.groom.shortName} &amp; {wedding.bride.shortName}
+                </p>
+              </div>
+            </div>
+
+            {/* Nhà Gái (Phải) */}
+            <div className="md:col-span-4 order-3">
+              <div
+                className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-6 sm:p-7 text-center shadow-sm space-y-4`}
+              >
+                <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
+                  Nhà Gái
+                </span>
+                {wedding.bride.photoUrl && (
+                  <img
+                    src={wedding.bride.photoUrl}
+                    alt={wedding.bride.fullName}
+                    className="h-28 w-28 rounded-full object-cover mx-auto border-4 border-rose-100 shadow"
+                  />
+                )}
+                <div>
+                  <p className="text-xs text-stone-400">Cô Dâu</p>
+                  <h3 className="font-script text-4xl text-stone-800 mt-0.5">
+                    {wedding.bride.fullName}
+                  </h3>
+                </div>
+                {wedding.bride.bio && (
+                  <p className={`text-xs italic leading-relaxed ${theme.textMuted}`}>
+                    “{wedding.bride.bio}”
+                  </p>
+                )}
+                <div className={`pt-4 border-t ${theme.border} text-xs sm:text-sm space-y-1`}>
+                  <p>
+                    Con ông: <strong className="font-semibold text-stone-800">{wedding.bride.fatherName}</strong>
+                  </p>
+                  <p>
+                    Con bà: <strong className="font-semibold text-stone-800">{wedding.bride.motherName}</strong>
+                  </p>
+                  <p className={`text-xs ${theme.textMuted} pt-1`}>{wedding.bride.familyAddress}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. LỊCH TRÌNH TRỌNG ĐẠI: ĂN HỎI • ĂN CƯỚI • BẢN ĐỒ */}
-      <section className="py-16 sm:py-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12 space-y-2">
-            <p className={`text-xs uppercase tracking-[0.35em] font-semibold ${theme.accent}`}>
-              Lịch Trình Hôn Lễ
-            </p>
-            <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold">
-              Ngày Cưới, Ăn Hỏi &amp; Tiệc Cưới
-            </h2>
-          </div>
+      {/* 3. LỄ ĂN HỎI & LỄ THÀNH HÔN — 2 TRANG CHUYỂN ĐỔI RÕ RÀNG, CÂN ĐỐI */}
+      {wedding.events.length > 0 && activeEvent && (
+        <section className={`py-16 sm:py-20 px-4 ${theme.bgAccentSoft}`}>
+          <div className="max-w-3xl mx-auto space-y-8">
+            <div className="text-center space-y-2">
+              <span className={`inline-block rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent} shadow-xs`}>
+                Lịch Trình Hôn Lễ
+              </span>
+              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
+                Thời Gian &amp; Địa Điểm
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {wedding.events.map((evt, index) => {
-              const dt = evt.dateTime ? new Date(evt.dateTime) : null;
+            {/* Thanh chuyển 2 trang: Lễ Ăn Hỏi | Lễ Thành Hôn */}
+            <div className="flex justify-center">
+              <div className="inline-flex flex-wrap justify-center gap-2 rounded-full bg-white p-1.5 shadow-sm border border-rose-100">
+                {wedding.events.map((evt, idx) => {
+                  const isActive = idx === activeEventIdx;
+                  return (
+                    <button
+                      key={evt.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveEventIdx(idx);
+                        setShowMap(false);
+                      }}
+                      className={`rounded-full px-5 sm:px-7 py-2.5 text-sm font-semibold transition-all ${
+                        isActive
+                          ? `${theme.accentBg} text-white shadow-md shadow-rose-200/70`
+                          : 'text-stone-600 hover:text-rose-600'
+                      }`}
+                    >
+                      {evt.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Nội dung trang sự kiện đang chọn — To, rõ ràng, cân đối */}
+            {(() => {
+              const dt = activeEvent.dateTime ? new Date(activeEvent.dateTime) : null;
               const validDt = dt && !Number.isNaN(dt.getTime());
               const timeOnly = validDt
                 ? dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
@@ -406,108 +439,134 @@ export const WeddingPage: React.FC = () => {
                     month: '2-digit',
                     year: 'numeric',
                   })
-                : evt.dateTime;
+                : activeEvent.dateTime;
+
+              const directionText =
+                activeEvent.directionLabel ||
+                (activeEventIdx === 0 ? 'Đường tới nhà Cô Dâu' : 'Đường tới nhà Chú Rể');
 
               return (
                 <div
-                  key={evt.id}
-                  className={`${theme.bgCard} border ${theme.border} overflow-hidden shadow-sm flex flex-col`}
+                  className={`rounded-[2rem] ${theme.bgCard} border ${theme.border} p-7 sm:p-10 shadow-lg shadow-rose-100/50 text-center space-y-6`}
                 >
-                  <div className="p-6 sm:p-7 space-y-4 flex-1">
-                    <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-                      <span className={`text-[11px] uppercase tracking-[0.25em] font-semibold ${theme.accent}`}>
-                        Sự kiện 0{index + 1}
-                      </span>
-                      {timeOnly && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold bg-stone-900 text-white px-3 py-1">
-                          <Clock className="h-3.5 w-3.5" />
-                          {timeOnly}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className={`font-serif-wedding text-2xl sm:text-3xl font-bold ${theme.accent}`}>
-                      {evt.title}
+                  <div className="space-y-2">
+                    {timeOnly && (
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-4 py-1.5 text-sm font-semibold text-rose-600">
+                        <Clock className="h-4 w-4" />
+                        <span>Lúc {timeOnly}</span>
+                      </div>
+                    )}
+                    <h3 className={`font-serif-wedding text-3xl sm:text-4xl font-bold ${theme.accent}`}>
+                      {activeEvent.title}
                     </h3>
+                  </div>
 
-                    <div className="space-y-2.5 text-sm">
-                      <div className="flex items-start gap-2.5">
-                        <Calendar className="h-4 w-4 mt-0.5 shrink-0 text-stone-400" />
-                        <div>
-                          <p className="font-semibold capitalize">{dateOnly}</p>
-                          {evt.lunarDate && (
-                            <p className={`text-xs ${theme.textMuted}`}>{evt.lunarDate}</p>
-                          )}
-                        </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                    <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 sm:p-5 flex items-start gap-3">
+                      <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
+                        <Calendar className="h-5 w-5" />
                       </div>
-                      <div className="flex items-start gap-2.5">
-                        <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-stone-400" />
-                        <div>
-                          <p className="font-semibold">{evt.venueName}</p>
-                          <p className={`text-xs ${theme.textMuted}`}>{evt.address}</p>
-                        </div>
+                      <div>
+                        <p className="text-xs text-stone-400 font-medium">Thời gian</p>
+                        <p className="font-semibold text-base text-stone-800 capitalize mt-0.5">
+                          {dateOnly}
+                        </p>
+                        {activeEvent.lunarDate && (
+                          <p className="text-xs text-stone-500 mt-1">{activeEvent.lunarDate}</p>
+                        )}
                       </div>
                     </div>
 
-                    {evt.mapShareUrl && (
-                      <div className="pt-2">
-                        <a
-                          href={evt.mapShareUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`inline-flex items-center gap-2 ${theme.accentBg} ${theme.accentHover} px-5 py-2.5 text-xs uppercase tracking-wider font-semibold text-white transition`}
-                        >
-                          <Navigation className="h-3.5 w-3.5" />
-                          <span>Chỉ đường Google Maps</span>
-                        </a>
+                    <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 sm:p-5 flex items-start gap-3">
+                      <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-xs shrink-0">
+                        <MapPin className="h-5 w-5" />
                       </div>
+                      <div>
+                        <p className="text-xs text-stone-400 font-medium">Địa điểm tổ chức</p>
+                        <p className="font-semibold text-base text-stone-800 mt-0.5">
+                          {activeEvent.venueName}
+                        </p>
+                        <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                          {activeEvent.address}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Nút chỉ đường & nút bấm mở bản đồ bên dưới */}
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    {activeEvent.mapShareUrl && (
+                      <a
+                        href={activeEvent.mapShareUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
+                      >
+                        <Navigation className="h-4 w-4" />
+                        <span>{directionText}</span>
+                      </a>
+                    )}
+
+                    {activeEvent.mapEmbedUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setShowMap((prev) => !prev)}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/60 px-6 py-3.5 text-sm font-semibold text-rose-700 hover:bg-rose-100/70 transition"
+                      >
+                        <MapIcon className="h-4 w-4" />
+                        <span>{showMap ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
+                      </button>
                     )}
                   </div>
 
-                  {evt.mapEmbedUrl && (
-                    <div className="h-52 w-full border-t border-stone-200 bg-stone-100">
-                      <iframe
-                        title={evt.title}
-                        src={evt.mapEmbedUrl}
-                        className="w-full h-full border-0"
-                        loading="lazy"
-                      />
+                  {/* Bản đồ chỉ hiện khi khách bấm "Xem bản đồ" */}
+                  {showMap && activeEvent.mapEmbedUrl && (
+                    <div className="pt-2">
+                      <div className="h-64 sm:h-72 w-full rounded-2xl overflow-hidden border border-rose-100 shadow-inner bg-stone-100">
+                        <iframe
+                          title={activeEvent.title}
+                          src={activeEvent.mapEmbedUrl}
+                          className="w-full h-full border-0"
+                          loading="lazy"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
               );
-            })}
+            })()}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* 5. CÂU CHUYỆN SONG HÀNH (Lồng ghép ảnh cặp đôi trực tiếp vào từng mốc) */}
+      {/* 4. CÂU CHUYỆN TÌNH YÊU (Lồng ghép ảnh cặp đôi) */}
       {wedding.story.length > 0 && (
-        <section className={`py-16 sm:py-20 px-4 ${theme.bgAccentSoft} border-y ${theme.border}`}>
+        <section className="py-16 sm:py-20 px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12 space-y-2">
-              <p className={`text-xs uppercase tracking-[0.35em] font-semibold ${theme.accent}`}>
+              <span className={`inline-block rounded-full bg-rose-50 px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent}`}>
                 Khoảnh Khắc &amp; Kỷ Niệm
-              </p>
-              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold">
+              </span>
+              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
                 Câu Chuyện Tình Yêu
               </h2>
             </div>
 
-            <div className="space-y-10">
+            <div className="space-y-8">
               {wedding.story.map((item, idx) => {
-                const photo = item.imageUrl || wedding.gallery[idx % Math.max(wedding.gallery.length, 1)];
+                const photo =
+                  item.imageUrl || wedding.gallery[idx % Math.max(wedding.gallery.length, 1)];
                 const reverse = idx % 2 === 1;
                 return (
                   <div
                     key={item.id}
-                    className={`grid grid-cols-1 md:grid-cols-12 gap-6 items-center ${theme.bgCard} border ${theme.border} p-4 sm:p-6 shadow-sm`}
+                    className={`grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-3xl ${theme.bgCard} border ${theme.border} p-4 sm:p-6 shadow-sm`}
                   >
                     {photo && (
                       <div
                         className={`md:col-span-5 ${reverse ? 'md:order-2' : 'md:order-1'}`}
                       >
-                        <div className="aspect-[4/3] overflow-hidden bg-stone-100">
+                        <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-rose-50">
                           <img
                             src={photo}
                             alt={item.title}
@@ -522,10 +581,10 @@ export const WeddingPage: React.FC = () => {
                         photo ? 'md:col-span-7' : 'md:col-span-12'
                       } ${reverse ? 'md:order-1' : 'md:order-2'} space-y-2 px-2`}
                     >
-                      <span className={`text-xs font-semibold uppercase tracking-[0.25em] ${theme.accent}`}>
+                      <span className={`inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold ${theme.accent}`}>
                         {item.date}
                       </span>
-                      <h3 className="font-serif-wedding text-2xl sm:text-3xl font-bold">
+                      <h3 className="font-serif-wedding text-2xl sm:text-3xl font-bold text-stone-800">
                         {item.title}
                       </h3>
                       <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
@@ -540,21 +599,21 @@ export const WeddingPage: React.FC = () => {
         </section>
       )}
 
-      {/* 6. HỘP MỪNG CƯỚI (Tinh tế: ẩn STK & QR, chỉ hiện khi khách bấm chọn) */}
+      {/* 5. HỘP MỪNG CƯỚI (Tinh tế: ẩn STK & QR, chỉ hiện khi bấm chọn) */}
       {(wedding.groom.bankAccount ||
         wedding.bride.bankAccount ||
         wedding.groom.qrUrl ||
         wedding.bride.qrUrl) && (
-        <section className="py-16 px-4">
+        <section className={`py-16 px-4 ${theme.bgAccentSoft}`}>
           <div className="max-w-2xl mx-auto">
             <div
-              className={`${theme.bgCard} border ${theme.border} p-8 sm:p-10 text-center shadow-sm space-y-5`}
+              className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-8 sm:p-10 text-center shadow-sm space-y-5`}
             >
-              <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-rose-50 text-rose-500 border border-rose-100">
                 <Gift className="h-5 w-5" />
               </div>
               <div className="space-y-2">
-                <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold">
+                <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold text-stone-800">
                   Gửi Trao Yêu Thương
                 </h2>
                 <p className={`text-sm ${theme.textMuted} max-w-md mx-auto leading-relaxed`}>
@@ -567,7 +626,7 @@ export const WeddingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setGiftModalRole('groom')}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 ${theme.accentBg} ${theme.accentHover} px-6 py-3 text-xs uppercase tracking-wider font-semibold text-white shadow-sm transition`}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.02] transition`}
                 >
                   <Heart className="h-4 w-4" />
                   <span>Mừng Chú Rể ({wedding.groom.shortName})</span>
@@ -575,7 +634,7 @@ export const WeddingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setGiftModalRole('bride')}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 border ${theme.border} bg-white px-6 py-3 text-xs uppercase tracking-wider font-semibold ${theme.accent} hover:bg-stone-50 shadow-sm transition`}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/50 px-7 py-3.5 text-sm font-semibold ${theme.accent} hover:bg-rose-100/60 transition`}
                 >
                   <Heart className="h-4 w-4" />
                   <span>Mừng Cô Dâu ({wedding.bride.shortName})</span>
@@ -586,77 +645,79 @@ export const WeddingPage: React.FC = () => {
         </section>
       )}
 
-      {/* 7. XÁC NHẬN THAM DỰ (RSVP) & SỔ LƯU BÚT */}
-      <section className={`py-16 px-4 ${theme.bgAccentSoft} border-t ${theme.border}`}>
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* 6. XÁC NHẬN THAM DỰ (Bỏ SĐT, bỏ Số lượng, bỏ Sổ lưu bút, dropdown mềm đẹp) */}
+      <section className="py-16 px-4">
+        <div className="max-w-xl mx-auto">
           <form
             onSubmit={handleRsvpSubmit}
-            className={`${theme.bgCard} border ${theme.border} p-6 sm:p-8 shadow-sm space-y-4`}
+            className={`rounded-3xl ${theme.bgCard} border ${theme.border} p-7 sm:p-9 shadow-lg shadow-rose-100/50 space-y-5`}
           >
-            <h2 className="font-serif-wedding text-2xl sm:text-3xl font-semibold">
-              Xác Nhận Tham Dự &amp; Lời Chúc
-            </h2>
-            <input
-              required
-              placeholder="Tên của bạn *"
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-700"
-            />
-            <input
-              placeholder="Số điện thoại (không bắt buộc)"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-700"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={attending}
-                onChange={(e) => setAttending(e.target.value as 'yes' | 'no' | 'maybe')}
-                className="border border-stone-300 px-3 py-2.5 text-sm bg-white"
-              >
-                <option value="yes">Sẽ tham dự</option>
-                <option value="maybe">Chưa chắc chắn</option>
-                <option value="no">Rất tiếc, không đến được</option>
-              </select>
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={guestCount}
-                disabled={attending !== 'yes'}
-                onChange={(e) => setGuestCount(Number(e.target.value) || 1)}
-                placeholder="Số người"
-                className="border border-stone-300 px-3 py-2.5 text-sm disabled:bg-stone-100"
-              />
+            <div className="text-center space-y-1.5">
+              <span className={`inline-block rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold ${theme.accent}`}>
+                RSVP
+              </span>
+              <h2 className="font-serif-wedding text-3xl font-semibold text-stone-800">
+                Xác Nhận Tham Dự
+              </h2>
+              <p className={`text-xs sm:text-sm ${theme.textMuted}`}>
+                Cho chúng mình biết bạn sẽ đến chung vui nhé!
+              </p>
             </div>
 
-            {wedding.events.length > 0 && (
-              <select
-                value={eventChoice}
-                onChange={(e) => setEventChoice(e.target.value)}
-                className="w-full border border-stone-300 px-3 py-2.5 text-sm bg-white"
-              >
-                {wedding.events.map((evt) => (
-                  <option key={evt.id} value={evt.title}>
-                    {evt.title}
-                  </option>
-                ))}
-              </select>
-            )}
+            <div className="space-y-3.5">
+              <input
+                required
+                placeholder="Tên của bạn *"
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"
+              />
 
-            <textarea
-              rows={3}
-              placeholder="Gửi lời chúc đến cô dâu chú rể..."
-              value={wish}
-              onChange={(e) => setWish(e.target.value)}
-              className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-700"
-            />
+              {/* Dropdown Tham dự */}
+              <div className="relative">
+                <select
+                  value={attending}
+                  onChange={(e) => setAttending(e.target.value as 'yes' | 'no' | 'maybe')}
+                  className="w-full appearance-none rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition cursor-pointer"
+                >
+                  <option value="yes">Mình chắc chắn sẽ tham dự</option>
+                  <option value="maybe">Mình chưa chắc chắn, sẽ báo lại sau</option>
+                  <option value="no">Rất tiếc, mình bận không đến được</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-rose-400" />
+              </div>
+
+              {/* Dropdown Chọn sự kiện */}
+              {wedding.events.length > 0 && (
+                <div className="relative">
+                  <select
+                    value={eventChoice}
+                    onChange={(e) => setEventChoice(e.target.value)}
+                    className="w-full appearance-none rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition cursor-pointer"
+                  >
+                    {wedding.events.map((evt) => (
+                      <option key={evt.id} value={evt.title}>
+                        Tham dự: {evt.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-rose-400" />
+                </div>
+              )}
+
+              <textarea
+                rows={3}
+                placeholder="Gửi lời chúc đến cô dâu & chú rể (không bắt buộc)..."
+                value={wish}
+                onChange={(e) => setWish(e.target.value)}
+                className="w-full rounded-2xl border border-rose-200 bg-rose-50/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-100 transition"
+              />
+            </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full inline-flex items-center justify-center gap-2 ${theme.accentBg} ${theme.accentHover} px-4 py-3 text-xs uppercase tracking-wider font-semibold text-white transition disabled:opacity-50`}
+              className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-rose-200/80 hover:scale-[1.01] transition disabled:opacity-50`}
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -667,47 +728,21 @@ export const WeddingPage: React.FC = () => {
             </button>
 
             {submittedOk && (
-              <p className="text-xs text-emerald-700 font-medium text-center">
-                Cảm ơn bạn đã xác nhận và gửi lời chúc!
+              <p className="text-xs text-emerald-600 font-medium text-center">
+                Cảm ơn bạn đã xác nhận và gửi lời chúc đến hai gia đình!
               </p>
             )}
           </form>
-
-          {/* Guestbook */}
-          <div className="space-y-4">
-            <h3 className="font-serif-wedding text-2xl sm:text-3xl font-semibold">
-              Sổ Lưu Bút ({rsvps.filter((r) => r.wish).length})
-            </h3>
-            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
-              {rsvps.filter((r) => r.wish).length === 0 ? (
-                <p className={`text-sm ${theme.textMuted}`}>
-                  Hãy là người đầu tiên gửi lời chúc mừng đến cặp đôi!
-                </p>
-              ) : (
-                rsvps
-                  .filter((r) => r.wish)
-                  .map((r) => (
-                    <div
-                      key={r.id}
-                      className={`${theme.bgCard} border ${theme.border} p-4 shadow-xs`}
-                    >
-                      <p className="font-semibold text-sm">{r.guestName}</p>
-                      <p className={`text-sm mt-1 ${theme.textMuted}`}>{r.wish}</p>
-                    </div>
-                  ))
-              )}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* 8. LỜI CẢM ƠN & CHỮ KÝ KẾT THÚC */}
-      <footer className="py-16 px-4 border-t border-stone-200 bg-white">
+      {/* 7. LỜI CẢM ƠN & CHỮ KÝ KẾT THÚC */}
+      <footer className={`py-16 px-4 ${theme.bgAccentSoft} border-t ${theme.border}`}>
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {closingPhoto && (
             <div className="md:col-span-5">
-              <div className={`p-2 border ${theme.border} bg-stone-50 shadow-sm`}>
-                <div className="aspect-[4/3] overflow-hidden">
+              <div className="rounded-3xl p-2 bg-white border border-rose-100 shadow-md">
+                <div className="aspect-[4/3] overflow-hidden rounded-2xl">
                   <img
                     src={closingPhoto}
                     alt="Lời cảm ơn"
@@ -723,10 +758,10 @@ export const WeddingPage: React.FC = () => {
               closingPhoto ? 'md:col-span-7 text-center md:text-left' : 'md:col-span-12 text-center'
             } space-y-3`}
           >
-            <p className={`text-xs uppercase tracking-[0.35em] font-semibold ${theme.accent}`}>
+            <span className={`inline-block rounded-full bg-white px-3.5 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent}`}>
               Lời Cảm Ơn
-            </p>
-            <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold">
+            </span>
+            <h2 className="font-serif-wedding text-3xl sm:text-4xl font-semibold text-stone-800">
               Trân Trọng Cảm Ơn Quý Vị
             </h2>
             <p className={`text-sm leading-relaxed ${theme.textMuted}`}>
@@ -751,40 +786,40 @@ export const WeddingPage: React.FC = () => {
         );
         return (
           <div
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
             onClick={() => setGiftModalRole(null)}
           >
             <div
-              className="relative w-full max-w-sm rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-stone-200 text-center space-y-5"
+              className="relative w-full max-w-sm rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-rose-100 text-center space-y-5"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setGiftModalRole(null)}
-                className="absolute top-4 right-4 rounded-full p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                className="absolute top-4 right-4 rounded-full p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
                 aria-label="Đóng"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <div className="space-y-1">
-                <p className={`text-xs uppercase tracking-widest ${theme.accent}`}>
+                <p className={`text-xs uppercase tracking-widest font-semibold ${theme.accent}`}>
                   Hộp Mừng Cưới
                 </p>
-                <h3 className="font-serif-wedding text-2xl font-semibold text-stone-900">
+                <h3 className="font-serif-wedding text-2xl font-semibold text-stone-800">
                   {giftModalRole === 'groom'
                     ? `Mừng Chú Rể — ${wedding.groom.shortName}`
                     : `Mừng Cô Dâu — ${wedding.bride.shortName}`}
                 </h3>
               </div>
 
-              <div className="grid grid-cols-2 rounded-full bg-stone-100 p-1 text-xs font-medium">
+              <div className="grid grid-cols-2 rounded-full bg-rose-50 p-1 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setGiftModalRole('groom')}
                   className={`rounded-full py-1.5 transition ${
                     giftModalRole === 'groom'
-                      ? 'bg-white text-stone-900 shadow-xs'
+                      ? 'bg-white text-rose-600 shadow-xs'
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
@@ -795,7 +830,7 @@ export const WeddingPage: React.FC = () => {
                   onClick={() => setGiftModalRole('bride')}
                   className={`rounded-full py-1.5 transition ${
                     giftModalRole === 'bride'
-                      ? 'bg-white text-stone-900 shadow-xs'
+                      ? 'bg-white text-rose-600 shadow-xs'
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
@@ -804,20 +839,20 @@ export const WeddingPage: React.FC = () => {
               </div>
 
               {qrSrc ? (
-                <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3 inline-block">
+                <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-3 inline-block">
                   <img
                     src={qrSrc}
                     alt={`QR ${person.fullName}`}
-                    className="h-52 w-52 mx-auto rounded-lg object-contain bg-white"
+                    className="h-52 w-52 mx-auto rounded-xl object-contain bg-white"
                   />
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-stone-200 py-10 text-xs text-stone-400">
+                <div className="rounded-2xl border border-dashed border-rose-200 py-10 text-xs text-stone-400">
                   Chưa cập nhật ảnh mã QR
                 </div>
               )}
 
-              <div className="rounded-xl bg-stone-50 border border-stone-200/80 p-3.5 text-sm space-y-1">
+              <div className="rounded-2xl bg-rose-50/50 border border-rose-100 p-3.5 text-sm space-y-1">
                 <p className="font-semibold text-stone-800">{person.bankName}</p>
                 <p className="font-mono text-base font-bold text-stone-900 tracking-wide">
                   {person.bankAccount}
@@ -833,7 +868,7 @@ export const WeddingPage: React.FC = () => {
                     setCopiedAcc(person.bankAccount);
                     setTimeout(() => setCopiedAcc(null), 2000);
                   }}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-4 py-2.5 text-sm font-medium text-white transition`}
+                  className={`w-full inline-flex items-center justify-center gap-2 rounded-full ${theme.accentBg} ${theme.accentHover} px-4 py-3 text-sm font-semibold text-white shadow-md shadow-rose-200/70 transition`}
                 >
                   {copiedAcc === person.bankAccount ? (
                     <>
