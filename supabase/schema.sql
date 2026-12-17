@@ -1,19 +1,31 @@
 -- Chạy toàn bộ script này trong Supabase SQL Editor (https://supabase.com/dashboard)
 
--- 1. Bảng lưu thông tin thiệp cưới cho nhiều cặp đôi
-create table if not exists public.weddings (
+-- 1. Bảng lưu danh sách khách mời cá nhân hóa (?to=<slug>)
+create table if not exists public.guests (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
-  is_published boolean not null default true,
-  data jsonb not null,
+  name text not null,
+  relationship text not null check (relationship in ('ban_be', 'anh_chi', 'nguoi_than', 'em')),
+  custom_message text default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
--- 2. Bảng lưu xác nhận tham dự (RSVP) và lời chúc của khách mời
+-- 2. Bảng theo dõi lượt truy cập link thiệp (tần suất, số người, thời gian)
+create table if not exists public.guest_visits (
+  id uuid primary key default gen_random_uuid(),
+  guest_slug text not null default 'chung',
+  guest_name text not null default 'Khách chung',
+  visitor_id text not null,
+  device_info text default '',
+  visited_at timestamptz not null default now()
+);
+
+-- 3. Bảng lưu xác nhận tham dự (RSVP) và lời chúc của khách mời
 create table if not exists public.rsvps (
   id uuid primary key default gen_random_uuid(),
-  wedding_id uuid not null references public.weddings(id) on delete cascade,
+  wedding_id text not null,
+  guest_slug text default '',
   guest_name text not null,
   phone text default '',
   attending text not null check (attending in ('yes', 'no', 'maybe')),
@@ -23,55 +35,47 @@ create table if not exists public.rsvps (
   created_at timestamptz not null default now()
 );
 
--- 3. Bật Row Level Security (RLS)
-alter table public.weddings enable row level security;
+-- 4. Bật Row Level Security (RLS)
+alter table public.guests enable row level security;
+alter table public.guest_visits enable row level security;
 alter table public.rsvps enable row level security;
 
--- Cho phép khách xem thiệp đã xuất bản
-create policy "Public can view published weddings"
-  on public.weddings for select
-  using (is_published = true);
+-- Khách có thể đọc thông tin lời mời cá nhân hóa khi mở link
+create policy "Public can view guests"
+  on public.guests for select
+  using (true);
 
--- Cho phép Admin (đã đăng nhập) toàn quyền với weddings
-create policy "Authenticated users manage weddings"
-  on public.weddings for all
+-- Chỉ Admin (đã đăng nhập) được thêm/sửa/xóa khách mời
+create policy "Authenticated manage guests"
+  on public.guests for all
   to authenticated
   using (true)
   with check (true);
 
--- Cho phép khách gửi RSVP & xem lời chúc
-create policy "Public can read rsvps"
-  on public.rsvps for select
+-- Khách gửi lượt truy cập khi mở link
+create policy "Public can log visits"
+  on public.guest_visits for insert
+  with check (true);
+
+-- Chỉ Admin (đã đăng nhập) xem/xóa lịch sử truy cập
+create policy "Authenticated view visits"
+  on public.guest_visits for select
+  to authenticated
   using (true);
 
+create policy "Authenticated delete visits"
+  on public.guest_visits for delete
+  to authenticated
+  using (true);
+
+-- Khách gửi RSVP & lời chúc
 create policy "Public can insert rsvps"
   on public.rsvps for insert
   with check (true);
 
--- Cho phép Admin xóa/sửa RSVP
-create policy "Authenticated users manage rsvps"
+-- Chỉ Admin (đã đăng nhập) xem/xóa danh sách RSVP & lời chúc
+create policy "Authenticated manage rsvps"
   on public.rsvps for all
   to authenticated
   using (true)
   with check (true);
-
--- 4. Tạo Storage Bucket lưu ảnh cưới, QR code và nhạc MP3
-insert into storage.buckets (id, name, public)
-values ('wedding-assets', 'wedding-assets', true)
-on conflict (id) do nothing;
-
--- Cho phép mọi người xem ảnh/nhạc công khai
-create policy "Public read wedding assets"
-  on storage.objects for select
-  using (bucket_id = 'wedding-assets');
-
--- Cho phép Admin (đã đăng nhập) upload/xóa ảnh/nhạc
-create policy "Authenticated upload wedding assets"
-  on storage.objects for insert
-  to authenticated
-  with check (bucket_id = 'wedding-assets');
-
-create policy "Authenticated delete wedding assets"
-  on storage.objects for delete
-  to authenticated
-  using (bucket_id = 'wedding-assets');

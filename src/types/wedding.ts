@@ -74,6 +74,7 @@ export interface WeddingData {
 export interface RsvpEntry {
   id: string;
   weddingId: string;
+  guestSlug?: string;
   guestName: string;
   phone?: string;
   attending: 'yes' | 'no' | 'maybe';
@@ -81,4 +82,25 @@ export interface RsvpEntry {
   eventChoice: string;
   wish: string;
   createdAt: string;
+}
+
+export type RelationshipType = 'ban_be' | 'anh_chi' | 'nguoi_than' | 'em';
+
+export interface GuestInvite {
+  id: string;
+  slug: string;
+  name: string;
+  relationship: RelationshipType;
+  customMessage?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuestVisit {
+  id: string;
+  guestSlug: string;
+  guestName: string;
+  visitorId: string;
+  deviceInfo: string;
+  visitedAt: string;
 }

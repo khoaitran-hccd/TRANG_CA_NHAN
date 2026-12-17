@@ -18,13 +18,19 @@ import { MusicPlayer } from '../components/wedding/MusicPlayer';
 import { Reveal } from '../components/wedding/Reveal';
 import { SoftSelect } from '../components/wedding/SoftSelect';
 import { WeddingCalendar } from '../components/wedding/WeddingCalendar';
-import { createDefaultWedding, THEMES } from '../data/presets';
+import {
+  createDefaultWedding,
+  getInvitationMessageByRelationship,
+  THEMES,
+} from '../data/presets';
 import {
   getFirstPublishedWedding,
+  getGuestBySlug,
   getWeddingBySlug,
+  logVisit,
   submitRsvp,
 } from '../lib/storage';
-import { WeddingData } from '../types/wedding';
+import { GuestInvite, WeddingData } from '../types/wedding';
 
 const BANK_CODE_MAP: Record<string, string> = {
   vietcombank: 'VCB',
@@ -76,9 +82,11 @@ export const WeddingPage: React.FC = () => {
   const { slug: paramSlug } = useParams();
   const [searchParams] = useSearchParams();
   const querySlug = searchParams.get('c') || searchParams.get('id');
+  const guestSlug = searchParams.get('to') || searchParams.get('guest') || '';
   const activeSlug = paramSlug || querySlug || '';
 
   const [wedding, setWedding] = useState<WeddingData | null>(null);
+  const [guest, setGuest] = useState<GuestInvite | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -101,11 +109,18 @@ export const WeddingPage: React.FC = () => {
 
     const load = async () => {
       try {
-        const data = activeSlug
-          ? await getWeddingBySlug(activeSlug)
-          : await getFirstPublishedWedding();
+        const [data, guestData] = await Promise.all([
+          activeSlug ? getWeddingBySlug(activeSlug) : getFirstPublishedWedding(),
+          guestSlug ? getGuestBySlug(guestSlug) : Promise.resolve(null),
+        ]);
 
         if (!mounted) return;
+        setGuest(guestData);
+        if (guestData?.name) {
+          setGuestName(guestData.name);
+        }
+        logVisit(guestSlug || 'chung', guestData?.name || 'Khách chung').catch(() => {});
+
         if (!data) {
           if (!activeSlug) {
             setWedding(createDefaultWedding());
@@ -128,7 +143,7 @@ export const WeddingPage: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [activeSlug]);
+  }, [activeSlug, guestSlug]);
 
   useEffect(() => {
     if (!wedding?.weddingDate) return;
@@ -146,6 +161,7 @@ export const WeddingPage: React.FC = () => {
     try {
       await submitRsvp({
         weddingId: wedding.id,
+        guestSlug: guestSlug || undefined,
         guestName: guestName.trim(),
         phone: '',
         attending,
@@ -249,15 +265,21 @@ export const WeddingPage: React.FC = () => {
       {/* 2. LỜI MỜI & ẢNH LỚN CẶP ĐÔI HÒA LÀM 1 VỚI GLASS OVERLAY 2 BÊN GIA ĐÌNH */}
       <section id="invitation" className="py-14 sm:py-20 px-3 sm:px-4">
         <div className="max-w-4xl mx-auto space-y-10 sm:space-y-12">
-          {/* Lời mời (bỏ nhãn Thư Mời Cưới) */}
+          {/* Lời mời: tách 2 dòng Chung Vui / Ngày Hạnh Phúc + Gửi <Tên người nhận> + nội dung theo mối quan hệ */}
           <Reveal variant="morph">
             <div className="text-center max-w-2xl mx-auto space-y-3 px-2">
-              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-[#7f1d1d]">
-                {wedding.invitationGreeting}
+              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-[#7f1d1d] leading-snug">
+                <span className="block">Chung Vui</span>
+                <span className="block">Ngày Hạnh Phúc</span>
               </h2>
               <GoldDivider />
+              <p className="font-script text-3xl sm:text-4xl text-[#991b1b] pt-1">
+                Gửi {guest ? guest.name : 'Người Thân và Bạn Bè'}
+              </p>
               <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
-                {wedding.invitationMessage}
+                {guest
+                  ? guest.customMessage || getInvitationMessageByRelationship(guest.relationship)
+                  : wedding.invitationMessage}
               </p>
             </div>
           </Reveal>

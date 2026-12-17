@@ -1,4 +1,25 @@
-import { ThemeId, WeddingData } from '../types/wedding';
+import { RelationshipType, ThemeId, WeddingData } from '../types/wedding';
+
+export const RELATIONSHIP_LABELS: Record<RelationshipType, string> = {
+  ban_be: 'Bạn bè',
+  anh_chi: 'Anh / Chị / Đồng nghiệp',
+  nguoi_than: 'Người thân / Ông bà / Cô bác',
+  em: 'Em',
+};
+
+export function getInvitationMessageByRelationship(rel: RelationshipType): string {
+  switch (rel) {
+    case 'anh_chi':
+      return 'Sau hành trình yêu thương và gắn bó, chúng em chính thức về chung một nhà. Kính mong anh/chị thu xếp thời gian đến chung vui, nâng ly chúc phúc và sẻ chia niềm vui cùng vợ chồng chúng em!';
+    case 'nguoi_than':
+      return 'Sau hành trình yêu thương và gắn bó, hai cháu chính thức về chung một nhà. Kính mong ông bà, cô bác và gia đình đến chung vui, chứng kiến và chúc phúc cho ngày trọng đại của hai cháu!';
+    case 'em':
+      return 'Sau hành trình yêu thương và gắn bó, anh chị chính thức về chung một nhà. Mong em thu xếp thời gian đến chung vui và sẻ chia khoảnh khắc hạnh phúc này cùng anh chị nhé!';
+    case 'ban_be':
+    default:
+      return 'Sau hành trình yêu thương và gắn bó, chúng mình chính thức về chung một nhà. Rất mong có sự hiện diện của bạn để cùng nâng ly chúc mừng và sẻ chia khoảnh khắc ý nghĩa này!';
+  }
+}
 
 export interface ThemeConfig {
   id: ThemeId;
