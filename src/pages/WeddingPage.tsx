@@ -280,9 +280,9 @@ export const WeddingPage: React.FC = () => {
                       className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
                     />
                   )}
-                  <div>
+                  <div className="min-h-[3.25rem] sm:min-h-[4rem] flex flex-col justify-center">
                     <p className="text-[11px] sm:text-xs text-stone-400">Chú Rể</p>
-                    <h3 className="font-script text-2xl sm:text-4xl text-stone-800 mt-0.5 leading-tight">
+                    <h3 className="font-script text-[26px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
                       {wedding.groom.fullName}
                     </h3>
                   </div>
@@ -293,12 +293,8 @@ export const WeddingPage: React.FC = () => {
                   )}
                 </div>
                 <div className={`pt-2.5 sm:pt-4 border-t ${theme.border} text-[11px] sm:text-sm space-y-1`}>
-                  <p>
-                    Ông: <strong className="font-semibold text-stone-800">{wedding.groom.fatherName}</strong>
-                  </p>
-                  <p>
-                    Bà: <strong className="font-semibold text-stone-800">{wedding.groom.motherName}</strong>
-                  </p>
+                  <p className="font-semibold text-stone-800">{wedding.groom.fatherName}</p>
+                  <p className="font-semibold text-stone-800">{wedding.groom.motherName}</p>
                   <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.groom.familyAddress}</p>
                 </div>
               </div>
@@ -338,9 +334,9 @@ export const WeddingPage: React.FC = () => {
                       className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
                     />
                   )}
-                  <div>
+                  <div className="min-h-[3.25rem] sm:min-h-[4rem] flex flex-col justify-center">
                     <p className="text-[11px] sm:text-xs text-stone-400">Cô Dâu</p>
-                    <h3 className="font-script text-2xl sm:text-4xl text-stone-800 mt-0.5 leading-tight">
+                    <h3 className="font-script text-[26px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
                       {wedding.bride.fullName}
                     </h3>
                   </div>
@@ -351,12 +347,8 @@ export const WeddingPage: React.FC = () => {
                   )}
                 </div>
                 <div className={`pt-2.5 sm:pt-4 border-t ${theme.border} text-[11px] sm:text-sm space-y-1`}>
-                  <p>
-                    Ông: <strong className="font-semibold text-stone-800">{wedding.bride.fatherName}</strong>
-                  </p>
-                  <p>
-                    Bà: <strong className="font-semibold text-stone-800">{wedding.bride.motherName}</strong>
-                  </p>
+                  <p className="font-semibold text-stone-800">{wedding.bride.fatherName}</p>
+                  <p className="font-semibold text-stone-800">{wedding.bride.motherName}</p>
                   <p className={`text-[10px] sm:text-xs ${theme.textMuted} pt-0.5`}>{wedding.bride.familyAddress}</p>
                 </div>
               </div>
@@ -402,8 +394,9 @@ export const WeddingPage: React.FC = () => {
               <span className={`inline-block rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-widest ${theme.accent} shadow-xs`}>
                 Lịch Trình Hôn Lễ
               </span>
-              <h2 className="font-serif-wedding text-3xl sm:text-5xl font-semibold text-stone-800">
-                Lễ Ăn Hỏi &amp; Lễ Thành Hôn
+              <h2 className="font-serif-wedding text-[26px] sm:text-5xl font-semibold text-stone-800 leading-snug">
+                <span className="whitespace-nowrap">Lễ Ăn Hỏi</span> &amp;{' '}
+                <span className="whitespace-nowrap">Lễ Thành Hôn</span>
               </h2>
             </div>
 

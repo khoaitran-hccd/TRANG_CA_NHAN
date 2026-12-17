@@ -126,17 +126,17 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
     thankYouMessage:
       'Chân thành cảm ơn Quý vị, gia đình và bạn bè đã dành thời gian quý báu đến chung vui, gửi lời chúc phúc và đồng hành cùng chúng tôi trong hành trình mới.',
     groom: {
-      fullName: 'Nguyễn Hoàng Minh',
-      shortName: 'Hoàng Minh',
-      fatherName: 'Ông Nguyễn Văn Hùng',
-      motherName: 'Bà Trần Thị Mai',
-      familyAddress: 'Quận 1, TP. Hồ Chí Minh',
+      fullName: 'Trần Đức Hùng',
+      shortName: 'Đức Hùng',
+      fatherName: 'Ông Trần Văn Minh',
+      motherName: 'Bà Trịnh Thị Hương',
+      familyAddress: 'Phủ Lý, Ninh Bình',
       photoUrl:
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
       bio: 'Chàng kỹ sư thích cà phê sáng và những chuyến đi xa cùng người thương.',
       bankName: 'Vietcombank',
       bankAccount: '0071001234567',
-      bankOwner: 'NGUYEN HOANG MINH',
+      bankOwner: 'TRAN DUC HUNG',
       qrUrl: '',
     },
     bride: {
@@ -233,8 +233,8 @@ export const createDefaultWedding = (overrides?: Partial<WeddingData>): WeddingD
  */
 export const WEDDINGS: WeddingData[] = [
   createDefaultWedding({
-    id: 'minh-lan',
-    slug: 'minh-lan',
+    id: 'hung-lan',
+    slug: 'hung-lan',
   }),
 ];
 
