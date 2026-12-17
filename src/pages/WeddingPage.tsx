@@ -224,9 +224,11 @@ export const WeddingPage: React.FC = () => {
           <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-[11px] uppercase tracking-[0.3em] text-white font-medium">
             Save The Date
           </span>
-          <h1 className="font-script text-5xl sm:text-7xl md:text-8xl leading-tight mt-5 drop-shadow">
-            {wedding.groom.shortName} <span className="text-rose-200">&amp;</span>{' '}
-            {wedding.bride.shortName}
+          <h1 className="font-script text-[42px] sm:text-7xl md:text-8xl leading-tight mt-5 drop-shadow">
+            <span className="whitespace-nowrap">{wedding.groom.shortName}</span>{' '}
+            <span className="whitespace-nowrap">
+              <span className="text-rose-200">&amp;</span> {wedding.bride.shortName}
+            </span>
           </h1>
           <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/15 px-6 py-2 text-xs sm:text-sm font-medium tracking-[0.22em]">
             <span>{formattedDate}</span>
@@ -280,10 +282,10 @@ export const WeddingPage: React.FC = () => {
                       className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
                     />
                   )}
-                  <div className="min-h-[3.25rem] sm:min-h-[4rem] flex flex-col justify-center">
+                  <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
                     <p className="text-[11px] sm:text-xs text-stone-400">Chú Rể</p>
-                    <h3 className="font-script text-[26px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
-                      {wedding.groom.fullName}
+                    <h3 className="font-script text-[32px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
+                      {wedding.groom.shortName}
                     </h3>
                   </div>
                   {wedding.groom.bio && (
@@ -334,10 +336,10 @@ export const WeddingPage: React.FC = () => {
                       className="h-16 w-16 sm:h-28 sm:w-28 rounded-full object-cover mx-auto border-2 sm:border-4 border-rose-100 shadow"
                     />
                   )}
-                  <div className="min-h-[3.25rem] sm:min-h-[4rem] flex flex-col justify-center">
+                  <div className="min-h-[3.5rem] sm:min-h-[4rem] flex flex-col justify-center">
                     <p className="text-[11px] sm:text-xs text-stone-400">Cô Dâu</p>
-                    <h3 className="font-script text-[26px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
-                      {wedding.bride.fullName}
+                    <h3 className="font-script text-[32px] sm:text-4xl text-stone-800 mt-0.5 leading-tight whitespace-nowrap">
+                      {wedding.bride.shortName}
                     </h3>
                   </div>
                   {wedding.bride.bio && (
