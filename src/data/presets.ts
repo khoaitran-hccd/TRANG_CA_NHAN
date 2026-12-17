@@ -7,17 +7,29 @@ export const RELATIONSHIP_LABELS: Record<RelationshipType, string> = {
   em: 'Em',
 };
 
-export function getInvitationMessageByRelationship(rel: RelationshipType): string {
+export function getInvitationMessageByRelationship(
+  rel: RelationshipType,
+  guestName?: string
+): string {
+  const who = guestName?.trim() || '';
   switch (rel) {
     case 'anh_chi':
-      return 'Sau hành trình yêu thương và gắn bó, chúng em chính thức về chung một nhà. Kính mong anh/chị thu xếp thời gian đến chung vui, nâng ly chúc phúc và sẻ chia niềm vui cùng vợ chồng chúng em!';
+      return `Vợ chồng em sắp chính thức về chung một nhà. Kính mời ${
+        who || 'anh/chị'
+      } bớt chút thời gian quý báu đến chung vui, nâng ly chúc phúc và sẻ chia niềm vui trọn vẹn cùng gia đình chúng em ạ!`;
     case 'nguoi_than':
-      return 'Sau hành trình yêu thương và gắn bó, hai cháu chính thức về chung một nhà. Kính mong ông bà, cô bác và gia đình đến chung vui, chứng kiến và chúc phúc cho ngày trọng đại của hai cháu!';
+      return `Sau thời gian gắn bó yêu thương, hai cháu chính thức nên duyên vợ chồng. Kính mời ${
+        who || 'ông bà, cô bác'
+      } cùng gia đình đến tham dự lễ cưới, chứng kiến và ban lời chúc phúc cho ngày trọng đại của hai cháu!`;
     case 'em':
-      return 'Sau hành trình yêu thương và gắn bó, anh chị chính thức về chung một nhà. Mong em thu xếp thời gian đến chung vui và sẻ chia khoảnh khắc hạnh phúc này cùng anh chị nhé!';
+      return `Anh chị sắp chính thức về chung một nhà rồi đây. Mong ${
+        who || 'em'
+      } sắp xếp thời gian đến chung vui, lưu lại những khoảnh khắc đẹp và chúc phúc cho anh chị trong ngày đặc biệt này nhé!`;
     case 'ban_be':
     default:
-      return 'Sau hành trình yêu thương và gắn bó, chúng mình chính thức về chung một nhà. Rất mong có sự hiện diện của bạn để cùng nâng ly chúc mừng và sẻ chia khoảnh khắc ý nghĩa này!';
+      return `Đức Hùng và Cô Dâu sắp bước sang một chương mới thật đặc biệt. Thật vui nếu có ${
+        who || 'bạn'
+      } đến chung vui, nâng ly chúc mừng và lưu lại những kỷ niệm đẹp cùng tụi mình trong ngày hạnh phúc này!`;
   }
 }
 

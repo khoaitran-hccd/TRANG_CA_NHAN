@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "trang-ca-nhan",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-10",
   "observability": {
     "enabled": true
@@ -10,6 +11,7 @@
   },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
 }

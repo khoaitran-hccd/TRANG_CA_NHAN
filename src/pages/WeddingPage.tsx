@@ -278,7 +278,8 @@ export const WeddingPage: React.FC = () => {
               </p>
               <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
                 {guest
-                  ? guest.customMessage || getInvitationMessageByRelationship(guest.relationship)
+                  ? guest.customMessage ||
+                    getInvitationMessageByRelationship(guest.relationship, guest.name)
                   : wedding.invitationMessage}
               </p>
             </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   BarChart3,
   Check,
   Copy,
@@ -67,6 +68,7 @@ export const AdminPage: React.FC = () => {
 
   // Search & Feedback
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; type: 'ok' | 'err' } | null>(null);
 
@@ -108,7 +110,7 @@ export const AdminPage: React.FC = () => {
 
   const generatedMessage = useMemo(() => {
     if (!name.trim()) return '';
-    return getInvitationMessageByRelationship(relationship);
+    return getInvitationMessageByRelationship(relationship, name);
   }, [name, relationship]);
 
   const activeMessage = autoMessage ? generatedMessage : customMessage;
@@ -211,6 +213,11 @@ export const AdminPage: React.FC = () => {
         RELATIONSHIP_LABELS[g.relationship].toLowerCase().includes(q)
     );
   }, [guests, searchQuery]);
+
+  const selectedGuest = useMemo(
+    () => guests.find((g) => g.id === selectedGuestId) || null,
+    [guests, selectedGuestId]
+  );
 
   const globalStats = useMemo(() => {
     const uniqueAll = new Set(visits.map((v) => v.visitorId)).size;
@@ -393,7 +400,167 @@ export const AdminPage: React.FC = () => {
         ) : (
           <>
             {/* TAB 1: QUẢN LÝ LINK MỜI */}
-            {tab === 'guests' && (
+            {tab === 'guests' && selectedGuest ? (
+              (() => {
+                const stats = visitStatsBySlug.get(selectedGuest.slug);
+                const guestVisits = visits.filter((v) => v.guestSlug === selectedGuest.slug);
+                const guestRsvps = rsvps.filter((r) => r.guestSlug === selectedGuest.slug);
+                const fullLink = buildFullLink(selectedGuest.slug);
+                const displayMsg =
+                  selectedGuest.customMessage ||
+                  getInvitationMessageByRelationship(selectedGuest.relationship, selectedGuest.name);
+
+                return (
+                  <div className="space-y-5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedGuestId(null)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#d4af37]/60 px-4 py-2 text-xs font-semibold text-[#7f1d1d] hover:bg-[#f4ece2]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Quay lại danh sách link</span>
+                    </button>
+
+                    <div className="rounded-3xl bg-white border-2 border-[#d4af37]/60 p-6 shadow-sm space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-xl font-bold text-[#7f1d1d]">
+                              Gửi {selectedGuest.name}
+                            </h2>
+                            <span className="rounded-full bg-[#f4ece2] px-3 py-0.5 text-xs font-semibold text-[#7f1d1d]">
+                              {RELATIONSHIP_LABELS[selectedGuest.relationship]}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-500 mt-1">
+                            Tiêu đề chia sẻ Zalo/Messenger:{' '}
+                            <strong className="text-stone-700">
+                              Thiệp Mời Cưới — Gửi {selectedGuest.name}
+                            </strong>
+                          </p>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedGuestId(null);
+                              handleEditGuest(selectedGuest);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/60 px-3.5 py-1.5 text-xs font-semibold text-[#7f1d1d] hover:bg-[#f4ece2]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span>Chỉnh sửa</span>
+                          </button>
+                          <a
+                            href={fullLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#991b1b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#7f1d1d]"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>Mở thiệp</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 rounded-xl bg-[#faf6f0] border border-[#d4af37]/40 px-3.5 py-2.5">
+                        <span className="text-xs text-stone-700 truncate font-mono">{fullLink}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(selectedGuest.slug, selectedGuest.id)}
+                          className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#991b1b] px-3 py-1 text-xs font-semibold text-white"
+                        >
+                          {copiedId === selectedGuest.id ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          <span>{copiedId === selectedGuest.id ? 'Đã copy' : 'Copy Link'}</span>
+                        </button>
+                      </div>
+
+                      <div className="rounded-2xl bg-[#faf6f0] border border-[#d4af37]/40 p-4 text-sm text-stone-700 leading-relaxed">
+                        <p className="text-xs font-semibold text-[#991b1b] mb-1">Lời mời hiển thị:</p>
+                        <p>{displayMsg}</p>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3 pt-1">
+                        <div className="rounded-2xl bg-[#faf6f0] p-3 text-center">
+                          <p className="text-[11px] text-stone-500">Số người mở</p>
+                          <p className="text-xl font-bold text-[#7f1d1d]">
+                            {stats?.uniqueVisitors.size || 0}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-[#faf6f0] p-3 text-center">
+                          <p className="text-[11px] text-stone-500">Tổng lượt mở</p>
+                          <p className="text-xl font-bold text-[#7f1d1d]">{stats?.total || 0}</p>
+                        </div>
+                        <div className="rounded-2xl bg-[#faf6f0] p-3 text-center">
+                          <p className="text-[11px] text-stone-500">Phản hồi / Lời chúc</p>
+                          <p className="text-xl font-bold text-[#7f1d1d]">{guestRsvps.length}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="rounded-3xl bg-white border border-[#d4af37]/50 p-5 space-y-3">
+                        <h3 className="font-bold text-sm text-[#7f1d1d]">
+                          Lịch sử truy cập ({guestVisits.length})
+                        </h3>
+                        {guestVisits.length === 0 ? (
+                          <p className="text-xs text-stone-400">Chưa có ai mở link này.</p>
+                        ) : (
+                          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            {guestVisits.map((v) => (
+                              <div
+                                key={v.id}
+                                className="flex items-center justify-between rounded-xl bg-[#faf6f0] px-3 py-2 text-xs"
+                              >
+                                <span className="font-medium text-stone-700">{v.deviceInfo}</span>
+                                <span className="text-stone-500">
+                                  {new Date(v.visitedAt).toLocaleString('vi-VN')}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="rounded-3xl bg-white border border-[#d4af37]/50 p-5 space-y-3">
+                        <h3 className="font-bold text-sm text-[#7f1d1d]">
+                          Lời chúc &amp; Xác nhận từ link này ({guestRsvps.length})
+                        </h3>
+                        {guestRsvps.length === 0 ? (
+                          <p className="text-xs text-stone-400">Chưa có phản hồi nào từ link này.</p>
+                        ) : (
+                          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            {guestRsvps.map((r) => (
+                              <div
+                                key={r.id}
+                                className="rounded-xl bg-[#faf6f0] p-3 text-xs space-y-1"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <strong className="text-stone-800">{r.guestName}</strong>
+                                  <span className="text-[11px] text-[#7f1d1d] font-semibold">
+                                    {r.attending === 'yes'
+                                      ? 'Sẽ tham dự'
+                                      : r.attending === 'no'
+                                      ? 'Không đến'
+                                      : 'Chưa chắc'}
+                                  </span>
+                                </div>
+                                {r.wish && <p className="text-stone-700">“{r.wish}”</p>}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()
+            ) : tab === 'guests' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Form Tạo/Sửa */}
                 <form
@@ -476,7 +643,7 @@ export const AdminPage: React.FC = () => {
                           const next = !autoMessage;
                           setAutoMessage(next);
                           if (!next && !customMessage) {
-                            setCustomMessage(getInvitationMessageByRelationship(relationship));
+                            setCustomMessage(getInvitationMessageByRelationship(relationship, name));
                           }
                         }}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
@@ -553,12 +720,13 @@ export const AdminPage: React.FC = () => {
                         const stats = visitStatsBySlug.get(g.slug);
                         const fullLink = buildFullLink(g.slug);
                         const displayMsg =
-                          g.customMessage || getInvitationMessageByRelationship(g.relationship);
+                          g.customMessage || getInvitationMessageByRelationship(g.relationship, g.name);
 
                         return (
                           <div
                             key={g.id}
-                            className="rounded-2xl bg-white border border-[#d4af37]/60 p-4 shadow-xs space-y-3"
+                            onClick={() => setSelectedGuestId(g.id)}
+                            className="cursor-pointer rounded-2xl bg-white border border-[#d4af37]/60 p-4 shadow-xs space-y-3 hover:border-[#991b1b] transition"
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
@@ -591,7 +759,10 @@ export const AdminPage: React.FC = () => {
                             </div>
 
                             {/* Thanh hiển thị Link gửi ai */}
-                            <div className="flex items-center justify-between gap-2 rounded-xl bg-[#faf6f0] border border-[#d4af37]/40 px-3 py-2">
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="flex items-center justify-between gap-2 rounded-xl bg-[#faf6f0] border border-[#d4af37]/40 px-3 py-2"
+                            >
                               <div className="flex items-center gap-2 min-w-0">
                                 <Link2 className="h-3.5 w-3.5 text-[#991b1b] shrink-0" />
                                 <span className="text-xs text-stone-700 truncate font-mono">
@@ -616,7 +787,10 @@ export const AdminPage: React.FC = () => {
                               {displayMsg}
                             </p>
 
-                            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100">
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100"
+                            >
                               <a
                                 href={`/?to=${encodeURIComponent(g.slug)}`}
                                 target="_blank"
